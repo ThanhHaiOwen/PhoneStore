@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="FeaturedCategories" xml:space="preserve">
+    <value>Featured Categories</value>
+  </data>
+  <data name="Smartphones" xml:space="preserve">
+    <value>Smartphones</value>
+  </data>
+  <data name="Tablets" xml:space="preserve">
+    <value>Tablets</value>
+  </data>
+  <data name="Accessories" xml:space="preserve">
+    <value>Accessories</value>
+  </data>
+  <data name="Promotions" xml:space="preserve">
+    <value>Promotions</value>
+  </data>
+  <data name="FeaturedProducts" xml:space="preserve">
+    <value>Featured Products</value>
+  </data>
+  <data name="WhyChooseUs" xml:space="preserve">
+    <value>Why Choose PhoneStore?</value>
+  </data>
+  <data name="FastDelivery" xml:space="preserve">
+    <value>Fast Delivery</value>
+  </data>
+  <data name="FastDeliveryDesc" xml:space="preserve">
+    <value>Nationwide, only 1-2 days</value>
+  </data>
+  <data name="Warranty" xml:space="preserve">
+    <value>Genuine Warranty</value>
+  </data>
+  <data name="WarrantyDesc" xml:space="preserve">
+    <value>30-day replacement</value>
+  </data>
+  <data name="Support247" xml:space="preserve">
+    <value>24/7 Support</value>
+  </data>
+  <data name="Support247Desc" xml:space="preserve">
+    <value>Professional consultation</value>
+  </data>
+  <data name="BestPrice" xml:space="preserve">
+    <value>Best Price</value>
+  </data>
+  <data name="BestPriceDesc" xml:space="preserve">
+    <value>Attractive offers daily</value>
+  </data>
+  <data name="CustomerReviews" xml:space="preserve">
+    <value>What Our Customers Say</value>
+  </data>
+</root> 

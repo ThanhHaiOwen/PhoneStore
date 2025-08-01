@@ -1,0 +1,421 @@
+@model PhoneStore.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Tablets")">Máy tính bảng</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-lg-6 mb-4">
+            <div class="product-image-container">
+                <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/500x500/cccccc/666666?text=No+Image" : Model.ImageUrl)" 
+                     class="img-fluid rounded" alt="@Model.Name" id="mainImage">
+                
+                <!-- Image Gallery (Placeholder) -->
+                <div class="row mt-3">
+                    <div class="col-3">
+                        <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/100x100/cccccc/666666?text=1" : Model.ImageUrl)" 
+                             class="img-thumbnail cursor-pointer" onclick="changeImage(this.src)" alt="Image 1">
+                    </div>
+                    <div class="col-3">
+                        <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/100x100/cccccc/666666?text=2" : Model.ImageUrl)" 
+                             class="img-thumbnail cursor-pointer" onclick="changeImage(this.src)" alt="Image 2">
+                    </div>
+                    <div class="col-3">
+                        <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/100x100/cccccc/666666?text=3" : Model.ImageUrl)" 
+                             class="img-thumbnail cursor-pointer" onclick="changeImage(this.src)" alt="Image 3">
+                    </div>
+                    <div class="col-3">
+                        <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/100x100/cccccc/666666?text=4" : Model.ImageUrl)" 
+                             class="img-thumbnail cursor-pointer" onclick="changeImage(this.src)" alt="Image 4">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-lg-6">
+            <div class="product-info">
+                <h1 class="mb-3">@Model.Name</h1>
+                
+                <!-- Brand and Category -->
+                <div class="mb-3">
+                    <span class="badge bg-primary me-2">@Model.Brand</span>
+                    <span class="badge bg-secondary">@Model.Category?.Name</span>
+                    @if (Model.IsFeatured)
+                    {
+                        <span class="badge bg-danger ms-2">Nổi bật</span>
+                    }
+                </div>
+
+                <!-- Price -->
+                <div class="price-section mb-4">
+                    <h2 class="text-danger fw-bold">@Model.Price.ToString("N0") ₫</h2>
+                    <small class="text-muted">Giá đã bao gồm VAT</small>
+                </div>
+
+                <!-- Stock Status -->
+                <div class="stock-status mb-4">
+                    @if (Model.StockQuantity > 0)
+                    {
+                        <span class="text-success">
+                            <i class="fas fa-check-circle me-1"></i>Còn hàng (@Model.StockQuantity sản phẩm)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="text-danger">
+                            <i class="fas fa-times-circle me-1"></i>Hết hàng
+                        </span>
+                    }
+                </div>
+
+                <!-- Add to Cart -->
+                @if (Model.StockQuantity > 0)
+                {
+                    <div class="add-to-cart-section mb-4">
+                        <form asp-controller="Cart" asp-action="AddToCart" method="post" class="row g-3">
+                            <input type="hidden" name="productId" value="@Model.Id" />
+                            <div class="col-auto">
+                                <label for="quantity" class="form-label">Số lượng:</label>
+                                <input type="number" class="form-control" id="quantity" name="quantity" value="1" min="1" max="@Model.StockQuantity" style="width: 80px;">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-shopping-cart me-2"></i>Thêm vào giỏ hàng
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-4">
+                        <button class="btn btn-secondary btn-lg w-100" disabled>
+                            <i class="fas fa-times me-2"></i>Hết hàng
+                        </button>
+                    </div>
+                }
+
+                <!-- Quick Features -->
+                <div class="quick-features mb-4">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <i class="fas fa-shipping-fast fa-2x text-primary mb-2"></i>
+                            <p class="small mb-0">Giao hàng nhanh</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                            <p class="small mb-0">Bảo hành chính hãng</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-undo fa-2x text-warning mb-2"></i>
+                            <p class="small mb-0">Đổi trả 30 ngày</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Details Tabs -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="productTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="description-tab" data-bs-toggle="tab" data-bs-target="#description" type="button" role="tab">
+                        <i class="fas fa-info-circle me-1"></i>Mô tả
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="specs-tab" data-bs-toggle="tab" data-bs-target="#specs" type="button" role="tab">
+                        <i class="fas fa-cogs me-1"></i>Thông số kỹ thuật
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+                        <i class="fas fa-star me-1"></i>Đánh giá
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content" id="productTabsContent">
+                <!-- Description Tab -->
+                <div class="tab-pane fade show active" id="description" role="tabpanel">
+                    <div class="p-4">
+                        <h4>Mô tả sản phẩm</h4>
+                        <p>@Model.Description</p>
+                    </div>
+                </div>
+
+                <!-- Specifications Tab -->
+                <div class="tab-pane fade" id="specs" role="tabpanel">
+                    <div class="p-4">
+                        <h4>Thông số kỹ thuật</h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tbody>
+                                        <tr>
+                                            <td class="fw-bold">Thương hiệu:</td>
+                                            <td>@Model.Brand</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Model:</td>
+                                            <td>@Model.Model</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Màu sắc:</td>
+                                            <td>@Model.Color</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Bộ nhớ:</td>
+                                            <td>@Model.Storage</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">RAM:</td>
+                                            <td>@Model.RAM</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tbody>
+                                        <tr>
+                                            <td class="fw-bold">Màn hình:</td>
+                                            <td>@Model.Screen</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Camera:</td>
+                                            <td>@Model.Camera</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Pin:</td>
+                                            <td>@Model.Battery</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Chip:</td>
+                                            <td>@Model.Processor</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Tab -->
+                <div class="tab-pane fade" id="reviews" role="tabpanel">
+                    <div class="p-4">
+                        <h4>Đánh giá sản phẩm</h4>
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <form asp-action="AddReview" asp-controller="Products" method="post" class="mb-4">
+                                <input type="hidden" name="productId" value="@Model.Id" />
+                                <div class="mb-2">
+                                    <label class="form-label">Chọn số sao:</label>
+                                    <div id="star-rating" class="mb-2">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <input type="radio" id="star-@i" name="Rating" value="@i" class="d-none" />
+                                            <label for="star-@i" class="star" style="font-size:2rem; color:#ffc107; cursor:pointer;">&#9733;</label>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label for="comment" class="form-label">Nhận xét:</label>
+                                    <textarea name="Comment" id="comment" class="form-control" rows="3" maxlength="1000" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="alert alert-info">Vui lòng <a href="/Account/Login">đăng nhập</a> để đánh giá sản phẩm.</div>
+                        }
+                        <hr />
+                        <h5>Điểm trung bình: <span class="text-warning">@ViewBag.AverageRating <i class="fas fa-star"></i></span></h5>
+                        <div class="review-list mt-3">
+                            @if (ViewBag.Reviews != null && ((IEnumerable<dynamic>)ViewBag.Reviews).Any())
+                            {
+                                foreach (var review in ViewBag.Reviews)
+                                {
+                                    <div class="border rounded p-3 mb-2">
+                                        <div class="d-flex align-items-center mb-1">
+                                            <span class="fw-bold me-2">@review.UserName</span>
+                                            <span class="text-warning">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    if (i <= review.Rating)
+                                                    {
+                                                        <i class="fas fa-star"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="far fa-star"></i>
+                                                    }
+                                                }
+                                            </span>
+                                            <span class="ms-2 text-muted small">@((review.CreatedAt as DateTime?)?.ToString("dd/MM/yyyy HH:mm") ?? "")</span>
+                                        </div>
+                                        <div>@review.Comment</div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-secondary">Chưa có đánh giá nào cho sản phẩm này.</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    @if (ViewBag.RelatedProducts != null && ((IEnumerable<PhoneStore.Models.Product>)ViewBag.RelatedProducts).Any())
+    {
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3 class="mb-4">Sản phẩm liên quan</h3>
+                <div class="row">
+                    @foreach (var relatedProduct in ViewBag.RelatedProducts)
+                    {
+                        <div class="col-lg-3 col-md-6 mb-4">
+                            <div class="card product-card h-100">
+                                <img src="@(string.IsNullOrEmpty(relatedProduct.ImageUrl) ? "https://via.placeholder.com/300x300/cccccc/666666?text=No+Image" : relatedProduct.ImageUrl)" 
+                                     class="card-img-top" alt="@relatedProduct.Name">
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="card-title">@relatedProduct.Name</h6>
+                                    <p class="card-text text-muted">@relatedProduct.Brand</p>
+                                    <div class="price mb-3">
+                                        <span class="h6 text-danger fw-bold">@relatedProduct.Price.ToString("N0") ₫</span>
+                                    </div>
+                                    <div class="mt-auto">
+                                        <a href="@Url.Action("Details", "Tablets", new { id = relatedProduct.Id })" class="btn btn-outline-primary btn-sm w-100">
+                                            <i class="fas fa-eye me-1"></i>Xem chi tiết
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+.product-image-container {
+    position: relative;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.product-info {
+    padding: 1rem;
+}
+
+.price-section {
+    border-bottom: 1px solid #eee;
+    padding-bottom: 1rem;
+}
+
+.stock-status {
+    padding: 0.5rem;
+    background-color: #f8f9fa;
+    border-radius: 0.25rem;
+}
+
+.quick-features {
+    border-top: 1px solid #eee;
+    padding-top: 1rem;
+}
+
+.product-card {
+    transition: transform 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+}
+
+.nav-tabs .nav-link {
+    color: #495057;
+}
+
+.nav-tabs .nav-link.active {
+    color: #007bff;
+    font-weight: bold;
+}
+</style>
+
+<script>
+function changeImage(src) {
+    document.getElementById('mainImage').src = src;
+}
+
+// Update cart count when adding to cart
+document.addEventListener('DOMContentLoaded', function() {
+    const addToCartForm = document.querySelector('form[asp-controller="Cart"]');
+    if (addToCartForm) {
+        addToCartForm.addEventListener('submit', function() {
+            // Update cart count after form submission
+            setTimeout(function() {
+                fetch('/Cart/GetCartCount')
+                    .then(response => response.json())
+                    .then(data => {
+                        // Update the cart badge by refreshing the ViewComponent
+                        const cartBadge = document.querySelector('.position-absolute.badge');
+                        if (cartBadge) {
+                            if (data.count > 0) {
+                                cartBadge.textContent = data.count;
+                                cartBadge.style.display = 'inline';
+                            } else {
+                                cartBadge.style.display = 'none';
+                            }
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+            }, 1000);
+        });
+    }
+});
+
+// Hiệu ứng chọn sao
+document.querySelectorAll('.star').forEach(function(star, idx) {
+    star.addEventListener('click', function() {
+        document.querySelectorAll('.star').forEach(function(s, i) {
+            s.style.color = i <= idx ? '#ffc107' : '#ccc';
+        });
+    });
+});
+</script>
+
+@section Scripts {
+    <script>
+        // Hiệu ứng chọn sao
+        document.querySelectorAll('.star').forEach(function(star, idx) {
+            star.addEventListener('click', function() {
+                document.querySelectorAll('.star').forEach(function(s, i) {
+                    s.style.color = i <= idx ? '#ffc107' : '#ccc';
+                });
+            });
+        });
+    </script>
+} 

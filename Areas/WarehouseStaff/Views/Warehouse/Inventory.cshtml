@@ -1,0 +1,135 @@
+@model IEnumerable<PhoneStore.Models.InventoryReceipt>
+@{
+    ViewData["Title"] = "Quản lý kho";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-clipboard-list me-2"></i>Quản lý phiếu nhập kho
+                    </h4>
+                    <div>
+                        <a asp-action="CreateReceipt" class="btn btn-success">
+                            <i class="fas fa-plus me-2"></i>Tạo phiếu nhập kho
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (!Model.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Chưa có phiếu nhập kho nào</h5>
+                            <p class="text-muted">Bắt đầu tạo phiếu nhập kho đầu tiên</p>
+                            <a asp-action="CreateReceipt" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Tạo phiếu nhập kho
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Mã phiếu</th>
+                                        <th>Ngày nhập</th>
+                                        <th>Đơn hàng</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Người tạo</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong class="text-primary">@item.ReceiptCode</strong>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-calendar me-1"></i>
+                                                @item.ReceiptDate.ToString("dd/MM/yyyy HH:mm")
+                                            </td>
+                                            <td>
+                                                @if (item.PurchaseOrder != null)
+                                                {
+                                                    <span class="badge bg-info">PO#@item.PurchaseOrder.Id</span>
+                                                    <br>
+                                                    <small class="text-muted">@item.PurchaseOrder.Supplier</small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Không có PO</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <strong class="text-success">@item.TotalAmount.ToString("N0") ₫</strong>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-user me-1"></i>
+                                                @item.CreatedBy
+                                            </td>
+                                            <td>
+                                                @if (item.Status == "Completed")
+                                                {
+                                                    <span class="badge bg-success">
+                                                        <i class="fas fa-check me-1"></i>Hoàn thành
+                                                    </span>
+                                                }
+                                                else if (item.Status == "Pending")
+                                                {
+                                                    <span class="badge bg-warning">
+                                                        <i class="fas fa-clock me-1"></i>Chờ xử lý
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">@item.Status</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a asp-action="ReceiptDetails" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-eye"></i> Chi tiết
+                                                    </a>
+                                                    <a asp-action="EditReceipt" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">
+                                                        <i class="fas fa-edit"></i> Sửa
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 15px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.btn-group .btn {
+    margin-right: 2px;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+</style> 

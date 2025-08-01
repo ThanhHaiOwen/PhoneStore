@@ -1,0 +1,245 @@
+@model X.PagedList.IPagedList<PhoneStore.Models.Review>
+@{
+    ViewData["Title"] = "Quản lý đánh giá sản phẩm";
+    var products = ViewBag.Products as List<PhoneStore.Models.Product>;
+    int? selectedProductId = ViewBag.SelectedProductId as int?;
+    int? selectedRating = ViewBag.SelectedRating as int?;
+}
+<h2 class="mb-4">Quản lý đánh giá sản phẩm</h2>
+<div class="mb-3 d-flex justify-content-between align-items-end">
+    <form method="get" class="row g-2 align-items-end mb-0">
+        <div class="col-md-4">
+            <label for="productId" class="form-label">Lọc theo sản phẩm:</label>
+            <select name="productId" id="productId" class="form-select" onchange="this.form.submit()">
+                <option value="">-- Tất cả sản phẩm --</option>
+                @if (products != null)
+                {
+                    foreach (var p in products)
+                    {
+                        if (selectedProductId == p.Id)
+                        {
+                            <option value="@p.Id" selected>@p.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@p.Id">@p.Name</option>
+                        }
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="rating" class="form-label">Lọc theo số sao:</label>
+            <select name="rating" id="rating" class="form-select" onchange="this.form.submit()">
+                <option value="">-- Tất cả --</option>
+                @for (int i = 5; i >= 1; i--)
+                {
+                    if (selectedRating == i)
+                    {
+                        <option value="@i" selected>@i sao</option>
+                    }
+                    else
+                    {
+                        <option value="@i">@i sao</option>
+                    }
+                }
+            </select>
+        </div>
+    </form>
+    <form method="get" asp-action="ExportToExcel" class="mb-0">
+        @if (selectedProductId != null)
+        {
+            <input type="hidden" name="productId" value="@selectedProductId" />
+        }
+        @if (selectedRating != null)
+        {
+            <input type="hidden" name="rating" value="@selectedRating" />
+        }
+        <button type="submit" class="btn btn-success"><i class="fas fa-file-excel me-1"></i> Xuất file Excel</button>
+    </form>
+</div>
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            <th>Sản phẩm</th>
+            <th>Người đánh giá</th>
+            <th>Số sao</th>
+            <th>Nhận xét</th>
+            <th>Ngày</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var review in Model)
+            {
+                <tr>
+                    <td>@review.Product?.Name</td>
+                    <td>@review.UserName</td>
+                    <td>
+                        <span class="text-warning">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                if (i <= review.Rating)
+                                {
+                                    <i class="fas fa-star"></i>
+                                }
+                                else
+                                {
+                                    <i class="far fa-star"></i>
+                                }
+                            }
+                        </span>
+                    </td>
+                    <td>@review.Comment</td>
+                    <td>@review.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <form asp-action="Delete" method="post" style="display:inline" onsubmit="return confirm('Bạn có chắc muốn xóa đánh giá này?');">
+                            <input type="hidden" name="id" value="@review.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr><td colspan="6" class="text-center">Không có đánh giá nào.</td></tr>
+        }
+    </tbody>
+</table>
+
+<!-- Phân trang -->
+@if (Model.PageCount > 1)
+{
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <div class="text-muted">
+            Hiển thị @((Model.PageNumber - 1) * Model.PageSize + 1) - @(Math.Min(Model.PageNumber * Model.PageSize, Model.TotalItemCount)) 
+            trong tổng số @Model.TotalItemCount đánh giá
+        </div>
+        <nav aria-label="Phân trang đánh giá">
+            <ul class="pagination mb-0">
+                <!-- First Page -->
+                @if (Model.PageNumber > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = 1, pageSize = Model.PageSize, productId = selectedProductId, rating = selectedRating })">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="fas fa-angle-double-left"></i>
+                        </span>
+                    </li>
+                }
+
+                <!-- Previous Page -->
+                @if (Model.HasPreviousPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = Model.PageNumber - 1, pageSize = Model.PageSize, productId = selectedProductId, rating = selectedRating })">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="fas fa-angle-left"></i>
+                        </span>
+                    </li>
+                }
+
+                <!-- Page Numbers -->
+                @{
+                    var startPage = Math.Max(1, Model.PageNumber - 2);
+                    var endPage = Math.Min(Model.PageCount, Model.PageNumber + 2);
+                }
+
+                @if (startPage > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = 1, pageSize = Model.PageSize, productId = selectedProductId, rating = selectedRating })">1</a>
+                    </li>
+                    @if (startPage > 2)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                }
+
+                @for (int i = startPage; i <= endPage; i++)
+                {
+                    if (i == Model.PageNumber)
+                    {
+                        <li class="page-item active">
+                            <span class="page-link">@i</span>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = i, pageSize = Model.PageSize, productId = selectedProductId, rating = selectedRating })">@i</a>
+                        </li>
+                    }
+                }
+
+                @if (endPage < Model.PageCount)
+                {
+                    @if (endPage < Model.PageCount - 1)
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    }
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = Model.PageCount, pageSize = Model.PageSize, productId = selectedProductId, rating = selectedRating })">@Model.PageCount</a>
+                    </li>
+                }
+
+                <!-- Next Page -->
+                @if (Model.HasNextPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = Model.PageNumber + 1, pageSize = Model.PageSize, productId = selectedProductId, rating = selectedRating })">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="fas fa-angle-right"></i>
+                        </span>
+                    </li>
+                }
+
+                <!-- Last Page -->
+                @if (Model.PageNumber < Model.PageCount)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new { page = Model.PageCount, pageSize = Model.PageSize, productId = selectedProductId, rating = selectedRating })">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="fas fa-angle-double-right"></i>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </div>
+} 

@@ -1,0 +1,35 @@
+@model IEnumerable<PhoneStore.Models.Subcategory>
+
+@{
+    ViewData["Title"] = "Danh mục con";
+}
+
+<div class="container mt-4">
+    <h2>Danh mục con</h2>
+
+    <div class="row">
+        @foreach (var subcategory in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    @if (!string.IsNullOrEmpty(subcategory.ImageUrl))
+                    {
+                        <img src="@subcategory.ImageUrl" class="card-img-top" alt="@subcategory.Name" style="height: 200px; object-fit: cover;">
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@subcategory.Name</h5>
+                        <p class="card-text text-muted">@subcategory.Category?.Name</p>
+                        @if (!string.IsNullOrEmpty(subcategory.Description))
+                        {
+                            <p class="card-text">@subcategory.Description</p>
+                        }
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Details" asp-route-id="@subcategory.Id" class="btn btn-primary">Chi tiết</a>
+                            <a asp-action="Products" asp-route-id="@subcategory.Id" class="btn btn-outline-secondary">Xem sản phẩm</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div> 

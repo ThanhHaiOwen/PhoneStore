@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="ProductsTitle" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="PhoneProducts" xml:space="preserve">
+    <value>Phone Products</value>
+  </data>
+  <data name="PhoneProductsDesc" xml:space="preserve">
+    <value>Explore the latest phone collection from leading brands</value>
+  </data>
+  <data name="DisplayingProducts" xml:space="preserve">
+    <value>Displaying {0} products</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>All categories</value>
+  </data>
+  <data name="PriceRange" xml:space="preserve">
+    <value>Price range</value>
+  </data>
+  <data name="Under10Million" xml:space="preserve">
+    <value>Under 10 million</value>
+  </data>
+  <data name="10To20Million" xml:space="preserve">
+    <value>10 - 20 million</value>
+  </data>
+  <data name="20To30Million" xml:space="preserve">
+    <value>20 - 30 million</value>
+  </data>
+  <data name="Over30Million" xml:space="preserve">
+    <value>Over 30 million</value>
+  </data>
+  <data name="Brand" xml:space="preserve">
+    <value>Brand</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="Black" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="White" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="Yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="Purple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="Rating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="5StarsAndUp" xml:space="preserve">
+    <value>5 stars and up</value>
+  </data>
+  <data name="4StarsAndUp" xml:space="preserve">
+    <value>4 stars and up</value>
+  </data>
+  <data name="3StarsAndUp" xml:space="preserve">
+    <value>3 stars and up</value>
+  </data>
+  <data name="2StarsAndUp" xml:space="preserve">
+    <value>2 stars and up</value>
+  </data>
+  <data name="SearchProductsPlaceholder" xml:space="preserve">
+    <value>Search products...</value>
+  </data>
+  <data name="Sort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="NameAZ" xml:space="preserve">
+    <value>Name A-Z</value>
+  </data>
+  <data name="NameZA" xml:space="preserve">
+    <value>Name Z-A</value>
+  </data>
+  <data name="PriceAscending" xml:space="preserve">
+    <value>Price ascending</value>
+  </data>
+  <data name="PriceDescending" xml:space="preserve">
+    <value>Price descending</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="AddToCart" xml:space="preserve">
+    <value>Add to cart</value>
+  </data>
+  <data name="OutOfStock" xml:space="preserve">
+    <value>Out of stock</value>
+  </data>
+  <data name="NoProductsFound" xml:space="preserve">
+    <value>No products found</value>
+  </data>
+  <data name="TryDifferentKeywords" xml:space="preserve">
+    <value>Try searching with different keywords or choose another category</value>
+  </data>
+  <data name="BackToProducts" xml:space="preserve">
+    <value>Back to products</value>
+  </data>
+</root> 

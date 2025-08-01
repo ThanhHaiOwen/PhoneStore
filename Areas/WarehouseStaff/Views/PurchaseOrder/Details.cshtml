@@ -1,0 +1,60 @@
+@model PhoneStore.Models.PurchaseOrder
+@{
+    ViewData["Title"] = "Chi tiết phiếu nhập hàng";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Chi tiết phiếu nhập hàng</h2>
+    <div class="card mb-4">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Mã phiếu</dt>
+                <dd class="col-sm-9">@Model.OrderCode</dd>
+                <dt class="col-sm-3">Ngày lập</dt>
+                <dd class="col-sm-9">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+                <dt class="col-sm-3">Người lập</dt>
+                <dd class="col-sm-9">@Model.CreatedBy</dd>
+                <dt class="col-sm-3">Tổng tiền</dt>
+                <dd class="col-sm-9">@Model.TotalAmount.ToString("N0") ₫</dd>
+                <dt class="col-sm-3">Trạng thái</dt>
+                <dd class="col-sm-9">
+                    @if (Model.Status == "Completed")
+                    {
+                        <span class="badge bg-success">@Model.Status</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning">@Model.Status</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+    </div>
+    <h4>Sản phẩm trong phiếu</h4>
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Tên sản phẩm</th>
+                    <th>Số lượng</th>
+                    <th>Đơn giá</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Product?.Name</td>
+                        <td>@item.QuantityOrdered</td>
+                        <td>@item.UnitCost.ToString("N0") ₫</td>
+                        <td>@(item.QuantityOrdered * item.UnitCost).ToString("N0") ₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <a asp-area="WarehouseStaff" asp-controller="PurchaseOrder" asp-action="Index" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Quay lại danh sách phiếu nhập
+    </a>
+</div> 

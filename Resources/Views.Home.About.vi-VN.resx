@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Title" xml:space="preserve">
+    <value>Giới thiệu</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>Về PhoneStore</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Cửa hàng điện thoại uy tín hàng đầu Việt Nam với hơn 10 năm kinh nghiệm trong lĩnh vực bán lẻ thiết bị di động.</value>
+  </data>
+  <data name="AboutCommitment" xml:space="preserve">
+    <value>Chúng tôi cam kết mang đến cho khách hàng những sản phẩm chất lượng cao, giá cả hợp lý và dịch vụ chăm sóc khách hàng tốt nhất.</value>
+  </data>
+  <data name="Mission" xml:space="preserve">
+    <value>Sứ mệnh</value>
+  </data>
+  <data name="MissionDescription" xml:space="preserve">
+    <value>Mang công nghệ tiên tiến đến gần hơn với người dùng Việt Nam, cung cấp trải nghiệm mua sắm tuyệt vời và dịch vụ hậu mãi chu đáo.</value>
+  </data>
+  <data name="Vision" xml:space="preserve">
+    <value>Tầm nhìn</value>
+  </data>
+  <data name="VisionDescription" xml:space="preserve">
+    <value>Trở thành chuỗi cửa hàng điện thoại hàng đầu Việt Nam, được khách hàng tin tưởng và lựa chọn đầu tiên khi mua sắm thiết bị di động.</value>
+  </data>
+  <data name="CoreValues" xml:space="preserve">
+    <value>Giá trị cốt lõi</value>
+  </data>
+  <data name="Trust" xml:space="preserve">
+    <value>Uy tín</value>
+  </data>
+  <data name="TrustDescription" xml:space="preserve">
+    <value>Cam kết bán hàng chính hãng, giá cả minh bạch</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Chất lượng</value>
+  </data>
+  <data name="QualityDescription" xml:space="preserve">
+    <value>Sản phẩm chất lượng cao, dịch vụ hoàn hảo</value>
+  </data>
+  <data name="Dedication" xml:space="preserve">
+    <value>Tận tâm</value>
+  </data>
+  <data name="DedicationDescription" xml:space="preserve">
+    <value>Phục vụ khách hàng với sự tận tâm và nhiệt huyết</value>
+  </data>
+  <data name="Innovation" xml:space="preserve">
+    <value>Đổi mới</value>
+  </data>
+  <data name="InnovationDescription" xml:space="preserve">
+    <value>Luôn cập nhật công nghệ mới nhất</value>
+  </data>
+  <data name="YearsExperience" xml:space="preserve">
+    <value>Năm kinh nghiệm</value>
+  </data>
+  <data name="TrustedCustomers" xml:space="preserve">
+    <value>Khách hàng tin tưởng</value>
+  </data>
+  <data name="DiverseProducts" xml:space="preserve">
+    <value>Sản phẩm đa dạng</value>
+  </data>
+  <data name="CustomerSupport" xml:space="preserve">
+    <value>Hỗ trợ khách hàng</value>
+  </data>
+  <data name="OurTeam" xml:space="preserve">
+    <value>Đội ngũ của chúng tôi</value>
+  </data>
+  <data name="CEO" xml:space="preserve">
+    <value>CEO &amp; Founder</value>
+  </data>
+  <data name="CEODescription" xml:space="preserve">
+    <value>Với hơn 15 năm kinh nghiệm trong lĩnh vực công nghệ và bán lẻ.</value>
+  </data>
+  <data name="CTO" xml:space="preserve">
+    <value>CTO</value>
+  </data>
+  <data name="CTODescription" xml:space="preserve">
+    <value>Chuyên gia công nghệ với kiến thức sâu rộng về thiết bị di động.</value>
+  </data>
+  <data name="CMO" xml:space="preserve">
+    <value>CMO</value>
+  </data>
+  <data name="CMODescription" xml:space="preserve">
+    <value>Chuyên gia marketing với khả năng xây dựng thương hiệu mạnh.</value>
+  </data>
+  <data name="ContactUs" xml:space="preserve">
+    <value>Liên hệ với chúng tôi</value>
+  </data>
+  <data name="ContactDescription" xml:space="preserve">
+    <value>Hãy đến thăm cửa hàng hoặc liên hệ để được tư vấn</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Địa chỉ</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Điện thoại</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+</root> 

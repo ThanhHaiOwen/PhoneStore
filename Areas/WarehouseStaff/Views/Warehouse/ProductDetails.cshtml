@@ -1,0 +1,167 @@
+@model PhoneStore.Models.Product
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-box me-2"></i>Chi tiết sản phẩm
+                    </h4>
+                    <div>
+                        <a asp-action="Products" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Quay lại
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                                {
+                                    <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded" style="max-height: 300px;">
+                                }
+                                else
+                                {
+                                    <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 300px;">
+                                        <i class="fas fa-image fa-5x text-white"></i>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <h3 class="mb-3">@Model.Name</h3>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Thương hiệu:</strong></td>
+                                            <td>@Model.Brand</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Model:</strong></td>
+                                            <td>@Model.Model</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Danh mục:</strong></td>
+                                            <td>
+                                                <span class="badge bg-info">@Model.Category?.Name</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Danh mục con:</strong></td>
+                                            <td>
+                                                @if (Model.Subcategory != null)
+                                                {
+                                                    <span class="badge bg-secondary">@Model.Subcategory.Name</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Không có</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Giá:</strong></td>
+                                            <td>
+                                                <h4 class="text-success mb-0">@Model.Price.ToString("N0") ₫</h4>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Tồn kho:</strong></td>
+                                            <td>
+                                                @if (Model.StockQuantity > 20)
+                                                {
+                                                    <span class="badge bg-success fs-6">@Model.StockQuantity</span>
+                                                }
+                                                else if (Model.StockQuantity > 0)
+                                                {
+                                                    <span class="badge bg-warning fs-6">@Model.StockQuantity</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger fs-6">Hết hàng</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Trạng thái:</strong></td>
+                                            <td>
+                                                @if (Model.IsFeatured)
+                                                {
+                                                    <span class="badge bg-warning">
+                                                        <i class="fas fa-star me-1"></i>Nổi bật
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Thường</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Lượt xem:</strong></td>
+                                            <td>
+                                                <i class="fas fa-eye me-1"></i>@Model.ViewCount
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Ngày tạo:</strong></td>
+                                            <td>@Model.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Cập nhật:</strong></td>
+                                            <td>@Model.UpdatedAt.ToString("dd/MM/yyyy")</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(Model.Description))
+                            {
+                                <hr />
+                                <h5>Mô tả sản phẩm</h5>
+                                <p class="text-muted">@Model.Description</p>
+                            }
+
+                            @if (!string.IsNullOrEmpty(Model.Specifications))
+                            {
+                                <hr />
+                                <h5>Thông số kỹ thuật</h5>
+                                <p class="text-muted">@Model.Specifications</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 15px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.fs-6 {
+    font-size: 1rem !important;
+}
+</style> 

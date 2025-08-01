@@ -1,0 +1,207 @@
+@model PhoneStore.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Thanh toán";
+}
+
+<div class="container py-4">
+    <h1 class="mb-4">
+        <i class="fas fa-credit-card me-2"></i>Thanh toán
+    </h1>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Thông tin giao hàng</h5>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(ViewBag.OrderError as string))
+                    {
+                        <div class="alert alert-danger">@ViewBag.OrderError</div>
+                    }
+                    <form asp-controller="Orders" asp-action="Checkout" method="post">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="CustomerName" class="form-label">Họ và tên *</label>
+                                <input type="text" class="form-control" id="CustomerName" name="CustomerName" required value="@(ViewBag.CustomerName != null ? ViewBag.CustomerName : "")">
+                                <span class="text-danger field-validation-error" data-valmsg-for="CustomerName"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="PhoneNumber" class="form-label">Số điện thoại *</label>
+                                <input type="tel" class="form-control" id="PhoneNumber" name="PhoneNumber" required value="@(ViewBag.PhoneNumber != null ? ViewBag.PhoneNumber : "")">
+                                <span class="text-danger field-validation-error" data-valmsg-for="PhoneNumber"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="Email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="Email" name="Email" value="@(ViewBag.Email != null ? ViewBag.Email : "")">
+                            <span class="text-danger field-validation-error" data-valmsg-for="Email"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="ShippingAddress" class="form-label">Địa chỉ giao hàng *</label>
+                            <textarea class="form-control" id="ShippingAddress" name="ShippingAddress" rows="3" required placeholder="Ví dụ: 123 Đường ABC, Phường XYZ, Quận 1, TP.HCM">@(ViewBag.ShippingAddress != null ? ViewBag.ShippingAddress : "")</textarea>
+                            <span class="text-danger field-validation-error" data-valmsg-for="ShippingAddress"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="Notes" class="form-label">Ghi chú</label>
+                            <textarea class="form-control" id="Notes" name="Notes" rows="2" placeholder="Ghi chú về đơn hàng (không bắt buộc)">@(ViewBag.Notes != null ? ViewBag.Notes : "")</textarea>
+                            <span class="text-danger field-validation-error" data-valmsg-for="Notes"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="VoucherCode" class="form-label">Mã voucher</label>
+                            @if (ViewBag.UsableVouchers != null && ((List<PhoneStore.Models.Voucher>)ViewBag.UsableVouchers).Count > 0)
+                            {
+                                <select class="form-select" id="VoucherCode" name="VoucherCode">
+                                    <option value="">-- Không sử dụng voucher --</option>
+                                    @foreach (var voucher in (List<PhoneStore.Models.Voucher>)ViewBag.UsableVouchers)
+                                    {
+                                        var isSelected = (ViewBag.VoucherCode != null && ViewBag.VoucherCode.ToString() == voucher.Code);
+                                        var displayValue = voucher.Type == PhoneStore.Models.VoucherType.FixedAmount
+                                            ? string.Format(new System.Globalization.CultureInfo("vi-VN"), "{0:N0} VNĐ", voucher.DiscountValue)
+                                            : voucher.Type == PhoneStore.Models.VoucherType.Percent
+                                                ? string.Format("{0:0}%", (int)voucher.DiscountValue)
+                                                : voucher.DiscountValue.ToString();
+                                        if (isSelected)
+                                        {
+                                            <option value="@voucher.Code" selected>
+                                                @voucher.Code - Giảm @displayValue
+                                            </option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@voucher.Code">
+                                                @voucher.Code - Giảm @displayValue
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                <input type="text" class="form-control" id="VoucherCode" name="VoucherCode" value="@(ViewBag.VoucherCode != null ? ViewBag.VoucherCode : "")" placeholder="Bạn chưa có voucher nào" disabled />
+                            }
+                            @if (!string.IsNullOrEmpty(ViewBag.VoucherError as string))
+                            {
+                                <div class="text-danger small">@ViewBag.VoucherError</div>
+                            }
+                            <span class="text-danger field-validation-error" data-valmsg-for="VoucherCode"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <h6>Phương thức thanh toán</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="cod" value="cod" asp-for="paymentMethod" checked>
+                                <label class="form-check-label" for="cod">
+                                    <i class="fas fa-money-bill-wave me-2"></i>Thanh toán khi nhận hàng (COD)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="bank" value="bank" asp-for="paymentMethod">
+                                <label class="form-check-label" for="bank">
+                                    <i class="fas fa-university me-2"></i>Chuyển khoản ngân hàng
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check me-2"></i>Đặt hàng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Tóm tắt đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var item in Model.CartItems)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <h6 class="mb-0">@item.Product.Name</h6>
+                                <small class="text-muted">Số lượng: @item.Quantity</small>
+                            </div>
+                            <span class="fw-bold">@((item.Product.Price * item.Quantity).ToString("N0")) ₫</span>
+                        </div>
+                    }
+                    
+                    <hr>
+                    
+                    @{
+                        decimal discount = ViewBag.DiscountAmount != null ? (decimal)ViewBag.DiscountAmount : 0;
+                        decimal total = Model.CartItems.Sum(i => i.Product.Price * i.Quantity);
+                        decimal finalTotal = total - discount;
+                    }
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tạm tính:</span>
+                        <span>@total.ToString("N0") ₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phí vận chuyển:</span>
+                        <span>@Model.ShippingFee.ToString("N0") ₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Giảm giá voucher:</span>
+                        <span class="text-success">-@discount.ToString("N0") ₫</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Tổng cộng:</strong>
+                        <strong class="text-danger h5">@( (finalTotal + Model.ShippingFee).ToString("N0") ) ₫</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6><i class="fas fa-truck me-2"></i>Thông tin giao hàng</h6>
+                    <ul class="list-unstyled small">
+                        <li><i class="fas fa-check text-success me-1"></i>Giao hàng miễn phí cho đơn từ 500k</li>
+                        <li><i class="fas fa-check text-success me-1"></i>Giao trong 2-4 giờ tại TP.HCM</li>
+                        <li><i class="fas fa-check text-success me-1"></i>Giao trong 1-2 ngày toàn quốc</li>
+                        <li><i class="fas fa-check text-success me-1"></i>Thanh toán an toàn</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function(e) {
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert('Vui lòng điền đầy đủ thông tin bắt buộc');
+        } else {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang xử lý...';
+        }
+    });
+});
+</script>

@@ -1,0 +1,195 @@
+@model IEnumerable<PhoneStore.Controllers.UserRoleViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý Users";
+}
+
+<div class="container mt-4">
+    <h2>Quản lý Users</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["InfoMessage"]
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Danh sách tất cả Users trong hệ thống</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Email Confirmed</th>
+                                <th>Phone Number</th>
+                                <th>Roles</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var userRole in Model)
+                            {
+                                <tr>
+                                    <td>@userRole.User.Id</td>
+                                    <td>@userRole.User.UserName</td>
+                                    <td>@userRole.User.Email</td>
+                                    <td>
+                                        @if (userRole.User.EmailConfirmed)
+                                        {
+                                            <span class="badge bg-success">Đã xác nhận</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">Chưa xác nhận</span>
+                                        }
+                                    </td>
+                                    <td>@(userRole.User.PhoneNumber ?? "N/A")</td>
+                                    <td>
+                                        @if (userRole.Roles.Any())
+                                        {
+                                            @foreach (var role in userRole.Roles)
+                                            {
+                                                if (role == "Admin")
+                                                {
+                                                    <span class="badge bg-danger">@role</span>
+                                                }
+                                                else if (role == "WarehouseStaff")
+                                                {
+                                                    <span class="badge bg-info">@role</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-primary">@role</span>
+                                                }
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Không có role</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            @if (userRole.Roles.Contains("Admin"))
+                                            {
+                                                <form asp-action="RemoveAdminRole" method="post" style="display: inline;">
+                                                    <input type="hidden" name="userId" value="@userRole.User.Id" />
+                                                    <button type="submit" class="btn btn-warning btn-sm" 
+                                                            onclick="return confirm('Bạn có chắc chắn muốn thu hồi quyền Admin của user này?')"
+                                                            title="Thu hồi Admin">
+                                                        <i class="fas fa-user-minus"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form asp-action="AssignAdminRole" method="post" style="display: inline;">
+                                                    <input type="hidden" name="userId" value="@userRole.User.Id" />
+                                                    <button type="submit" class="btn btn-success btn-sm" 
+                                                            onclick="return confirm('Bạn có chắc chắn muốn cấp quyền Admin cho user này?')"
+                                                            title="Cấp Admin">
+                                                        <i class="fas fa-user-plus"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            
+                                            @if (userRole.Roles.Contains("WarehouseStaff"))
+                                            {
+                                                <form asp-action="RemoveWarehouseStaffRole" method="post" style="display: inline;">
+                                                    <input type="hidden" name="userId" value="@userRole.User.Id" />
+                                                    <button type="submit" class="btn btn-outline-info btn-sm" 
+                                                            onclick="return confirm('Bạn có chắc chắn muốn thu hồi quyền Nhân viên kho của user này?')"
+                                                            title="Thu hồi Nhân viên kho">
+                                                        <i class="fas fa-warehouse"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form asp-action="AssignWarehouseStaffRole" method="post" style="display: inline;">
+                                                    <input type="hidden" name="userId" value="@userRole.User.Id" />
+                                                    <button type="submit" class="btn btn-info btn-sm" 
+                                                            onclick="return confirm('Bạn có chắc chắn muốn cấp quyền Nhân viên kho cho user này?')"
+                                                            title="Cấp Nhân viên kho">
+                                                        <i class="fas fa-warehouse"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                            
+                                            <form asp-action="DeleteUser" method="post" style="display: inline;">
+                                                <input type="hidden" name="userId" value="@userRole.User.Id" />
+                                                <button type="submit" class="btn btn-danger btn-sm" 
+                                                        onclick="return confirm('Bạn có chắc chắn muốn xóa tài khoản user này? Hành động này không thể hoàn tác!')"
+                                                        title="Xóa User">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Chưa có user nào trong hệ thống.</p>
+            }
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Quay lại Quản lý Roles
+        </a>
+        <a asp-controller="Admin" asp-action="Index" asp-area="Admin" class="btn btn-primary">
+            <i class="fas fa-home"></i> Về Admin Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+.btn-group .btn {
+    margin-right: 2px;
+}
+
+.btn-group .btn:last-child {
+    margin-right: 0;
+}
+
+.badge {
+    margin-right: 2px;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    border-top: none;
+}
+
+.table td {
+    vertical-align: middle;
+}
+</style> 

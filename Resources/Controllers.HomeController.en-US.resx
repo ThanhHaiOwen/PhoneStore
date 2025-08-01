@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Welcome to PhoneStore</value>
+  </data>
+  <data name="WelcomeMessage" xml:space="preserve">
+    <value>Discover the latest mobile phones and accessories</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>About PhoneStore</value>
+  </data>
+  <data name="AboutMessage" xml:space="preserve">
+    <value>PhoneStore is a leading mobile phone retailer in Vietnam</value>
+  </data>
+  <data name="ContactTitle" xml:space="preserve">
+    <value>Contact Us</value>
+  </data>
+  <data name="ContactMessage" xml:space="preserve">
+    <value>Get in touch with us for any inquiries</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ErrorMessage" xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+</root> 

@@ -1,0 +1,389 @@
+@model X.PagedList.IPagedList<PhoneStore.Models.Voucher>
+@{
+    ViewData["Title"] = "Quản lý Voucher";
+    var isActive = ViewBag.IsActive?.ToString();
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-ticket-alt me-2"></i>Quản lý Voucher
+        </h1>
+        <a href="@Url.Action("Create")" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Tạo Voucher Mới
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <div class="d-flex align-items-start">
+                <i class="fas fa-exclamation-triangle me-2 mt-1"></i>
+                <div>
+                    <strong>Không thể xóa voucher:</strong>
+                    <br />
+                    @TempData["ErrorMessage"]
+                    <br />
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Voucher đã được sử dụng hoặc claim không thể xóa để đảm bảo tính toàn vẹn dữ liệu.
+                    </small>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm kiếm mã voucher..." />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="isActive" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        @if (isActive == "True") {
+                            <option value="true" selected>Đang hoạt động</option>
+                            <option value="false">Không hoạt động</option>
+                        } else if (isActive == "False") {
+                            <option value="true">Đang hoạt động</option>
+                            <option value="false" selected>Không hoạt động</option>
+                        } else {
+                            <option value="true">Đang hoạt động</option>
+                            <option value="false">Không hoạt động</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-filter me-2"></i>Lọc
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-refresh me-2"></i>Làm mới
+                    </a>
+                </div>
+            </form>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th><i class="fas fa-tag me-2"></i>Mã Voucher</th>
+                            <th><i class="fas fa-percentage me-2"></i>Loại</th>
+                            <th><i class="fas fa-dollar-sign me-2"></i>Giá trị</th>
+                            <th><i class="fas fa-shopping-cart me-2"></i>Tổng tối thiểu</th>
+                            <th><i class="fas fa-calendar me-2"></i>Thời gian hiệu lực</th>
+                            <th><i class="fas fa-users me-2"></i>Sử dụng/Giới hạn</th>
+                            <th><i class="fas fa-toggle-on me-2"></i>Trạng thái</th>
+                            <th><i class="fas fa-shield-alt me-2"></i>Có thể xóa</th>
+                            <th><i class="fas fa-cogs me-2"></i>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var v in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge bg-primary fs-6">@v.Code</span>
+                            </td>
+                            <td>
+                                @if (v.Type == PhoneStore.Models.VoucherType.FixedAmount)
+                                {
+                                    <span class="badge bg-info">Giảm cố định</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">Giảm phần trăm</span>
+                                }
+                            </td>
+                            <td>
+                                @if (v.Type == PhoneStore.Models.VoucherType.FixedAmount)
+                                {
+                                    <span class="text-success fw-bold">@v.DiscountValue.ToString("N0") ₫</span>
+                                }
+                                else
+                                {
+                                    <span class="text-success fw-bold">@v.DiscountValue%</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="text-muted">@v.MinOrderTotal.ToString("N0") ₫</span>
+                            </td>
+                            <td>
+                                <small class="text-muted">
+                                    <i class="fas fa-play me-1"></i>@v.StartDate.ToString("dd/MM/yyyy")<br/>
+                                    <i class="fas fa-stop me-1"></i>@v.EndDate.ToString("dd/MM/yyyy")
+                                </small>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="me-2">@v.UsedCount / @v.GlobalUsageLimit</span>
+                                    @{
+                                        var usagePercentage = v.GlobalUsageLimit > 0 ? (double)v.UsedCount / v.GlobalUsageLimit * 100 : 0;
+                                    }
+                                    <div class="progress flex-grow-1" style="height: 6px;">
+                                        <div class="progress-bar @(usagePercentage > 80 ? "bg-danger" : usagePercentage > 50 ? "bg-warning" : "bg-success")" 
+                                             style="width: @usagePercentage%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                @if (v.IsActive)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>Hoạt động
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-times me-1"></i>Không hoạt động
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                @{
+                                    var canDelete = v.UsedCount == 0;
+                                    var deleteReason = "";
+                                    if (v.UsedCount > 0)
+                                    {
+                                        deleteReason = $"Đã sử dụng {v.UsedCount} lần";
+                                    }
+                                }
+                                @if (canDelete)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-check me-1"></i>Có thể xóa
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger" title="@deleteReason">
+                                        <i class="fas fa-times me-1"></i>Không thể xóa
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="@Url.Action("Edit", new { id = v.Id })" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    @if (canDelete)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                onclick="confirmDelete(@v.Id, '@v.Code')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled 
+                                                title="@deleteReason">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-ticket-alt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Không có voucher nào</h5>
+                    <p class="text-muted">Hãy tạo voucher đầu tiên để bắt đầu</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Phân trang -->
+    @if (Model.PageCount > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <div class="text-muted">
+                Hiển thị @((Model.PageNumber - 1) * Model.PageSize + 1) - @(Math.Min(Model.PageNumber * Model.PageSize, Model.TotalItemCount)) 
+                trong tổng số @Model.TotalItemCount voucher
+            </div>
+            <nav aria-label="Phân trang voucher">
+                <ul class="pagination mb-0">
+                    <!-- First Page -->
+                    @if (Model.PageNumber > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = 1, pageSize = Model.PageSize, search = ViewBag.Search, isActive = ViewBag.IsActive })">
+                                <i class="fas fa-angle-double-left"></i>
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                <i class="fas fa-angle-double-left"></i>
+                            </span>
+                        </li>
+                    }
+
+                    <!-- Previous Page -->
+                    @if (Model.HasPreviousPage)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = Model.PageNumber - 1, pageSize = Model.PageSize, search = ViewBag.Search, isActive = ViewBag.IsActive })">
+                                <i class="fas fa-angle-left"></i>
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                <i class="fas fa-angle-left"></i>
+                            </span>
+                        </li>
+                    }
+
+                    <!-- Page Numbers -->
+                    @{
+                        var startPage = Math.Max(1, Model.PageNumber - 2);
+                        var endPage = Math.Min(Model.PageCount, Model.PageNumber + 2);
+                    }
+
+                    @if (startPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = 1, pageSize = Model.PageSize, search = ViewBag.Search, isActive = ViewBag.IsActive })">1</a>
+                        </li>
+                        @if (startPage > 2)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                    }
+
+                    @for (int i = startPage; i <= endPage; i++)
+                    {
+                        if (i == Model.PageNumber)
+                        {
+                            <li class="page-item active">
+                                <span class="page-link">@i</span>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@Url.Action("Index", new { page = i, pageSize = Model.PageSize, search = ViewBag.Search, isActive = ViewBag.IsActive })">@i</a>
+                            </li>
+                        }
+                    }
+
+                    @if (endPage < Model.PageCount)
+                    {
+                        @if (endPage < Model.PageCount - 1)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = Model.PageCount, pageSize = Model.PageSize, search = ViewBag.Search, isActive = ViewBag.IsActive })">@Model.PageCount</a>
+                        </li>
+                    }
+
+                    <!-- Next Page -->
+                    @if (Model.HasNextPage)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = Model.PageNumber + 1, pageSize = Model.PageSize, search = ViewBag.Search, isActive = ViewBag.IsActive })">
+                                <i class="fas fa-angle-right"></i>
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                <i class="fas fa-angle-right"></i>
+                            </span>
+                        </li>
+                    }
+
+                    <!-- Last Page -->
+                    @if (Model.PageNumber < Model.PageCount)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", new { page = Model.PageCount, pageSize = Model.PageSize, search = ViewBag.Search, isActive = ViewBag.IsActive })">
+                                <i class="fas fa-angle-double-right"></i>
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                <i class="fas fa-angle-double-right"></i>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle text-danger me-2"></i>Xác nhận xóa
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xóa voucher <strong id="voucherCode"></strong>?</p>
+                <p class="text-muted small">Hành động này không thể hoàn tác.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Hủy
+                </button>
+                <form id="deleteForm" method="post" style="display: inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Xóa
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(id, code) {
+    document.getElementById('voucherCode').textContent = code;
+    document.getElementById('deleteForm').action = '@Url.Action("Delete")/' + id;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script> 

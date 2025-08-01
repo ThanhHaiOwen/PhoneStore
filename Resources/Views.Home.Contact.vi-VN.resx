@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Title" xml:space="preserve">
+    <value>Liên hệ</value>
+  </data>
+  <data name="ContactUs" xml:space="preserve">
+    <value>Liên hệ với chúng tôi</value>
+  </data>
+  <data name="SendMessage" xml:space="preserve">
+    <value>Gửi tin nhắn cho chúng tôi</value>
+  </data>
+  <data name="FullName" xml:space="preserve">
+    <value>Họ và tên *</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email *</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Số điện thoại</value>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>Chủ đề *</value>
+  </data>
+  <data name="SelectSubject" xml:space="preserve">
+    <value>Chọn chủ đề</value>
+  </data>
+  <data name="GeneralInfo" xml:space="preserve">
+    <value>Thông tin chung</value>
+  </data>
+  <data name="ProductConsultation" xml:space="preserve">
+    <value>Tư vấn sản phẩm</value>
+  </data>
+  <data name="TechnicalSupport" xml:space="preserve">
+    <value>Hỗ trợ kỹ thuật</value>
+  </data>
+  <data name="Warranty" xml:space="preserve">
+    <value>Bảo hành</value>
+  </data>
+  <data name="Complaint" xml:space="preserve">
+    <value>Khiếu nại</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Khác</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Nội dung tin nhắn *</value>
+  </data>
+  <data name="MessagePlaceholder" xml:space="preserve">
+    <value>Vui lòng mô tả chi tiết vấn đề của bạn...</value>
+  </data>
+  <data name="SendMessageButton" xml:space="preserve">
+    <value>Gửi tin nhắn</value>
+  </data>
+  <data name="StoreInfo" xml:space="preserve">
+    <value>Thông tin cửa hàng</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Địa chỉ</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Điện thoại</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="WorkingHours" xml:space="preserve">
+    <value>Giờ làm việc</value>
+  </data>
+  <data name="QuickContact" xml:space="preserve">
+    <value>Liên hệ nhanh</value>
+  </data>
+  <data name="CallNow" xml:space="preserve">
+    <value>Gọi ngay</value>
+  </data>
+  <data name="SendEmail" xml:space="preserve">
+    <value>Gửi email</value>
+  </data>
+  <data name="PleaseFillRequired" xml:space="preserve">
+    <value>Vui lòng điền đầy đủ thông tin bắt buộc</value>
+  </data>
+  <data name="ThankYouMessage" xml:space="preserve">
+    <value>Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi trong thời gian sớm nhất.</value>
+  </data>
+  <data name="Sending" xml:space="preserve">
+    <value>Đang gửi...</value>
+  </data>
+</root> 

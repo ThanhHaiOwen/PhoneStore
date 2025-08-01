@@ -1,0 +1,171 @@
+@model PhoneStore.Services.VoucherUpdateDto
+@{
+    ViewData["Title"] = "Chỉnh sửa Voucher";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-edit me-2"></i>Chỉnh sửa Voucher
+        </h1>
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Quay lại
+        </a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-ticket-alt me-2"></i>Thông tin Voucher
+            </h6>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Code" class="form-label">
+                                <i class="fas fa-tag me-2"></i>Mã Voucher
+                            </label>
+                            <input asp-for="Code" class="form-control" placeholder="Nhập mã voucher..." />
+                            <span asp-validation-for="Code" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Type" class="form-label">
+                                <i class="fas fa-percentage me-2"></i>Loại Giảm Giá
+                            </label>
+                            <select asp-for="Type" class="form-select">
+                                <option value="@PhoneStore.Models.VoucherType.FixedAmount">Giảm cố định (VNĐ)</option>
+                                <option value="@PhoneStore.Models.VoucherType.Percent">Giảm phần trăm (%)</option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="DiscountValue" class="form-label">
+                                <i class="fas fa-dollar-sign me-2"></i>Giá Trị Giảm
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="DiscountValue" class="form-control" placeholder="Nhập giá trị giảm..." />
+                                <span class="input-group-text" id="discountUnit">₫</span>
+                            </div>
+                            <span asp-validation-for="DiscountValue" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                <span id="discountHint">Nhập số tiền cố định để giảm</span>
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MinOrderTotal" class="form-label">
+                                <i class="fas fa-shopping-cart me-2"></i>Tổng Đơn Hàng Tối Thiểu
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="MinOrderTotal" class="form-control" placeholder="Nhập tổng tối thiểu..." />
+                                <span class="input-group-text">₫</span>
+                            </div>
+                            <span asp-validation-for="MinOrderTotal" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="StartDate" class="form-label">
+                                <i class="fas fa-calendar-plus me-2"></i>Ngày Bắt Đầu
+                            </label>
+                            <input asp-for="StartDate" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="EndDate" class="form-label">
+                                <i class="fas fa-calendar-minus me-2"></i>Ngày Kết Thúc
+                            </label>
+                            <input asp-for="EndDate" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="EndDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="GlobalUsageLimit" class="form-label">
+                                <i class="fas fa-globe me-2"></i>Giới Hạn Sử Dụng Toàn Cục
+                            </label>
+                            <input asp-for="GlobalUsageLimit" class="form-control" placeholder="Nhập giới hạn sử dụng..." />
+                            <span asp-validation-for="GlobalUsageLimit" class="text-danger"></span>
+                            <small class="form-text text-muted">Số lần voucher có thể được sử dụng tối đa</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="PerUserUsageLimit" class="form-label">
+                                <i class="fas fa-user me-2"></i>Giới Hạn Sử Dụng Mỗi Người
+                            </label>
+                            <input asp-for="PerUserUsageLimit" class="form-control" placeholder="Nhập giới hạn mỗi người..." />
+                            <span asp-validation-for="PerUserUsageLimit" class="text-danger"></span>
+                            <small class="form-text text-muted">Số lần mỗi người dùng có thể sử dụng voucher</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                                <label asp-for="IsActive" class="form-check-label">
+                                    <i class="fas fa-toggle-on me-2"></i>Kích Hoạt Voucher
+                                </label>
+                            </div>
+                            <span asp-validation-for="IsActive" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Lưu ý:</strong> 
+                            <ul class="mb-0 mt-2">
+                                <li>Voucher sẽ chỉ có hiệu lực trong khoảng thời gian đã chọn</li>
+                                <li>Giới hạn sử dụng toàn cục áp dụng cho tất cả người dùng</li>
+                                <li>Giới hạn mỗi người áp dụng cho từng người dùng riêng biệt</li>
+                                <li>Voucher không hoạt động sẽ không thể được sử dụng</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>Hủy
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Lưu Thay Đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const typeSelect = document.getElementById('Type');
+    const discountValueInput = document.getElementById('DiscountValue');
+    const discountUnit = document.getElementById('discountUnit');
+    const discountHint = document.getElementById('discountHint');
+
+    function updateDiscountUI() {
+        const selectedType = typeSelect.value;
+        if (selectedType === '@((int)PhoneStore.Models.VoucherType.FixedAmount)') {
+            discountUnit.textContent = '₫';
+            discountHint.textContent = 'Nhập số tiền cố định để giảm (VD: 50000)';
+        } else {
+            discountUnit.textContent = '%';
+            discountHint.textContent = 'Nhập phần trăm giảm giá (VD: 10)';
+        }
+    }
+
+    typeSelect.addEventListener('change', updateDiscountUI);
+    updateDiscountUI();
+});
+</script>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 

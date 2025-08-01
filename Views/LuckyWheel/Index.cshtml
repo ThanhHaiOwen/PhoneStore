@@ -1,0 +1,102 @@
+@model PhoneStore.ViewModels.LuckyWheelViewModel
+@using PhoneStore.Models
+@{
+    ViewData["Title"] = "Quay May Mắn";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-4">
+                <h1 class="display-4 text-primary">
+                    <i class="fas fa-dice"></i> Quay May Mắn
+                </h1>
+                <p class="lead">Quay và nhận voucher giảm giá hấp dẫn!</p>
+            </div>
+
+            @if (!Model.CanSpin)
+            {
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Bạn đã quay may mắn hôm nay rồi. Hãy quay lại vào ngày mai nhé!
+                    @if (Model.TodaySpin != null)
+                    {
+                        <div class="mt-2">
+                            <strong>Kết quả hôm nay:</strong> @Model.TodaySpin.ResultMessage
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="lucky-wheel-container text-center">
+                    <div class="wheel-wrapper">
+                        <div class="wheel" id="luckyWheel">
+                            @for (int i = 0; i < Math.Max(Model.PrizeCount, 8); i++)
+                            {
+                                var angle = (360.0 / Math.Max(Model.PrizeCount, 8)) * i;
+                                var prize = i < Model.AvailablePrizes.Count ? Model.AvailablePrizes[i] : null;
+                                
+                                <div class="wheel-segment" style="transform: rotate(@angle.ToString("F1")deg)">
+                                    <div class="segment-content">
+                                        @if (prize != null)
+                                        {
+                                            <div class="prize-name">@prize.Code</div>
+                                            <div class="prize-value">@prize.DiscountValue.ToString("N0")₫</div>
+                                        }
+                                        else
+                                        {
+                                            <div class="prize-name">Chúc may mắn</div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        
+                        <div class="wheel-center">
+                            <button id="spinButton" class="btn btn-primary btn-lg spin-button">
+                                <i class="fas fa-play"></i> QUAY
+                            </button>
+                        </div>
+                        
+                        <div class="wheel-pointer"></div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted">
+                        <i class="fas fa-gift me-2"></i>
+                        Có @Model.PrizeCount voucher đang chờ bạn!
+                    </p>
+                </div>
+            }
+
+            <!-- Modal kết quả -->
+            <div class="modal fade" id="resultModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="fas fa-trophy text-warning"></i> Kết Quả
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <div id="resultMessage"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                            <a href="/Vouchers/MyVouchers" class="btn btn-primary" id="viewVouchersBtn" style="display: none;">
+                                <i class="fas fa-ticket-alt me-2"></i>Xem Voucher Của Tôi
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/lucky-wheel.js"></script>
+} 

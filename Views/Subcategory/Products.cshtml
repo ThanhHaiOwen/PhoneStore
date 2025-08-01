@@ -1,0 +1,121 @@
+@model IEnumerable<PhoneStore.Models.Product>
+
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var subcategory = ViewBag.Subcategory as PhoneStore.Models.Subcategory;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index">Sản phẩm</a></li>
+            <li class="breadcrumb-item"><a href="#">@subcategory?.Category?.Name</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@subcategory?.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Danh mục</h5>
+                </div>
+                <div class="card-body">
+                    <h6>@subcategory?.Category?.Name</h6>
+                    <p class="text-muted mb-2">@subcategory?.Name</p>
+                    @if (!string.IsNullOrEmpty(subcategory?.Description))
+                    {
+                        <p class="small">@subcategory.Description</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Sản phẩm @subcategory?.Name</h2>
+                <span class="text-muted">@Model.Count() sản phẩm</span>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="row">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" class="card-img-top product-img" alt="@product.Name">
+                                }
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">@product.Name</h5>
+                                    <p class="card-text text-primary fw-bold fs-5">@product.Price.ToString("N0")₫</p>
+                                    @if (!string.IsNullOrEmpty(product.Description))
+                                    {
+                                        <p class="card-text small text-muted">@(product.Description.Length > 100 ? product.Description.Substring(0, 100) + "..." : product.Description)</p>
+                                    }
+                                    <div class="mt-auto">
+                                        <div class="d-flex justify-content-between">
+                                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="btn btn-primary">Chi tiết</a>
+                                            <button class="btn btn-outline-success add-to-cart" data-product-id="@product.Id">
+                                                <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <h4 class="text-muted">Không có sản phẩm nào trong danh mục này</h4>
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-primary mt-3">Xem tất cả sản phẩm</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<form id="cart-antiforgery-form" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            var token = $('#cart-antiforgery-form input[name="__RequestVerificationToken"]').val();
+            $('.add-to-cart').click(function() {
+                var productId = $(this).data('product-id');
+                $.post('/Cart/AddToCart', { productId: productId, quantity: 1, __RequestVerificationToken: token })
+                    .done(function(response) {
+                        if (response.success) {
+                            alert('Đã thêm sản phẩm vào giỏ hàng!');
+                            // Cập nhật số lượng trong giỏ hàng
+                            updateCartCount();
+                        } else {
+                            alert('Có lỗi xảy ra: ' + response.message);
+                        }
+                    })
+                    .fail(function(xhr) {
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            alert('Có lỗi xảy ra: ' + xhr.responseJSON.message);
+                        } else {
+                            alert('Có lỗi xảy ra khi thêm sản phẩm vào giỏ hàng!');
+                        }
+                    });
+            });
+
+            function updateCartCount() {
+                $.get('/Cart/GetCartCount')
+                    .done(function(count) {
+                        $('#cart-count').text(count);
+                    });
+            }
+        });
+    </script>
+} 

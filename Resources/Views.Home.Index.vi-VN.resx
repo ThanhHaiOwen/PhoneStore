@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Trang chủ</value>
+  </data>
+  <data name="FeaturedCategories" xml:space="preserve">
+    <value>Danh mục nổi bật</value>
+  </data>
+  <data name="Smartphones" xml:space="preserve">
+    <value>Điện thoại</value>
+  </data>
+  <data name="Tablets" xml:space="preserve">
+    <value>Máy tính bảng</value>
+  </data>
+  <data name="Accessories" xml:space="preserve">
+    <value>Phụ kiện</value>
+  </data>
+  <data name="Promotions" xml:space="preserve">
+    <value>Khuyến mãi</value>
+  </data>
+  <data name="FeaturedProducts" xml:space="preserve">
+    <value>Sản phẩm nổi bật</value>
+  </data>
+  <data name="WhyChooseUs" xml:space="preserve">
+    <value>Tại sao chọn PhoneStore?</value>
+  </data>
+  <data name="FastDelivery" xml:space="preserve">
+    <value>Giao hàng nhanh</value>
+  </data>
+  <data name="FastDeliveryDesc" xml:space="preserve">
+    <value>Toàn quốc, chỉ 1-2 ngày</value>
+  </data>
+  <data name="Warranty" xml:space="preserve">
+    <value>Bảo hành chính hãng</value>
+  </data>
+  <data name="WarrantyDesc" xml:space="preserve">
+    <value>Đổi mới 30 ngày đầu</value>
+  </data>
+  <data name="Support247" xml:space="preserve">
+    <value>Hỗ trợ 24/7</value>
+  </data>
+  <data name="Support247Desc" xml:space="preserve">
+    <value>Tư vấn tận tâm, chuyên nghiệp</value>
+  </data>
+  <data name="BestPrice" xml:space="preserve">
+    <value>Giá tốt nhất</value>
+  </data>
+  <data name="BestPriceDesc" xml:space="preserve">
+    <value>Ưu đãi hấp dẫn mỗi ngày</value>
+  </data>
+  <data name="CustomerReviews" xml:space="preserve">
+    <value>Khách hàng nói gì về chúng tôi?</value>
+  </data>
+</root> 

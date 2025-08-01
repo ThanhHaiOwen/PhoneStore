@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Hotline" xml:space="preserve">
+    <value>Hotline: 1900-1234</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email: info@phonestore.com</value>
+  </data>
+  <data name="FreeShipping" xml:space="preserve">
+    <value>Miễn phí vận chuyển cho đơn hàng từ 500k</value>
+  </data>
+  <data name="PhoneStore" xml:space="preserve">
+    <value>PhoneStore</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Tìm kiếm sản phẩm...</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Trang chủ</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>Giới thiệu</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Liên hệ</value>
+  </data>
+  <data name="MyVouchers" xml:space="preserve">
+    <value>Voucher của tôi</value>
+  </data>
+  <data name="PhoneStoreDescription" xml:space="preserve">
+    <value>Cửa hàng điện thoại hàng đầu với sản phẩm chất lượng và dịch vụ xuất sắc</value>
+  </data>
+  <data name="Products" xml:space="preserve">
+    <value>Sản phẩm</value>
+  </data>
+  <data name="ApplePhones" xml:space="preserve">
+    <value>Điện thoại Apple</value>
+  </data>
+  <data name="SamsungPhones" xml:space="preserve">
+    <value>Điện thoại Samsung</value>
+  </data>
+  <data name="XiaomiPhones" xml:space="preserve">
+    <value>Điện thoại Xiaomi</value>
+  </data>
+  <data name="Tablets" xml:space="preserve">
+    <value>Máy tính bảng</value>
+  </data>
+  <data name="Accessories" xml:space="preserve">
+    <value>Phụ kiện</value>
+  </data>
+  <data name="Support" xml:space="preserve">
+    <value>Hỗ trợ</value>
+  </data>
+  <data name="WarrantyPolicy" xml:space="preserve">
+    <value>Chính sách bảo hành</value>
+  </data>
+  <data name="PurchaseGuide" xml:space="preserve">
+    <value>Hướng dẫn mua hàng</value>
+  </data>
+  <data name="ReturnPolicy" xml:space="preserve">
+    <value>Chính sách đổi trả</value>
+  </data>
+  <data name="FAQ" xml:space="preserve">
+    <value>FAQ</value>
+  </data>
+  <data name="ContactInfo" xml:space="preserve">
+    <value>Thông tin liên hệ</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>123 Đường ABC, Quận 1, TP.HCM</value>
+  </data>
+  <data name="WorkingHours" xml:space="preserve">
+    <value>8:00 - 22:00 (T2-CN)</value>
+  </data>
+  <data name="Copyright" xml:space="preserve">
+    <value>© 2024 PhoneStore. Tất cả quyền được bảo lưu.</value>
+  </data>
+  <data name="PaymentMethods" xml:space="preserve">
+    <value>Phương thức thanh toán</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Đăng nhập</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Đăng ký</value>
+  </data>
+  <data name="AdminDashboard" xml:space="preserve">
+    <value>Admin Dashboard</value>
+  </data>
+  <data name="AccountInfo" xml:space="preserve">
+    <value>Thông tin tài khoản</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Đổi mật khẩu</value>
+  </data>
+  <data name="MyOrders" xml:space="preserve">
+    <value>Đơn hàng của tôi</value>
+  </data>
+  <data name="FavoriteProducts" xml:space="preserve">
+    <value>Sản phẩm yêu thích</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Đăng xuất</value>
+  </data>
+</root> 

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="ProductsTitle" xml:space="preserve">
+    <value>Sản phẩm</value>
+  </data>
+  <data name="PhoneProducts" xml:space="preserve">
+    <value>Sản phẩm điện thoại</value>
+  </data>
+  <data name="PhoneProductsDesc" xml:space="preserve">
+    <value>Khám phá bộ sưu tập điện thoại mới nhất từ các thương hiệu hàng đầu</value>
+  </data>
+  <data name="DisplayingProducts" xml:space="preserve">
+    <value>Hiển thị {0} sản phẩm</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Bộ lọc</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Danh mục</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Tất cả danh mục</value>
+  </data>
+  <data name="PriceRange" xml:space="preserve">
+    <value>Khoảng giá</value>
+  </data>
+  <data name="Under10Million" xml:space="preserve">
+    <value>Dưới 10 triệu</value>
+  </data>
+  <data name="10To20Million" xml:space="preserve">
+    <value>10 - 20 triệu</value>
+  </data>
+  <data name="20To30Million" xml:space="preserve">
+    <value>20 - 30 triệu</value>
+  </data>
+  <data name="Over30Million" xml:space="preserve">
+    <value>Trên 30 triệu</value>
+  </data>
+  <data name="Brand" xml:space="preserve">
+    <value>Thương hiệu</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Màu sắc</value>
+  </data>
+  <data name="Black" xml:space="preserve">
+    <value>Đen</value>
+  </data>
+  <data name="White" xml:space="preserve">
+    <value>Trắng</value>
+  </data>
+  <data name="Blue" xml:space="preserve">
+    <value>Xanh</value>
+  </data>
+  <data name="Red" xml:space="preserve">
+    <value>Đỏ</value>
+  </data>
+  <data name="Yellow" xml:space="preserve">
+    <value>Vàng</value>
+  </data>
+  <data name="Purple" xml:space="preserve">
+    <value>Tím</value>
+  </data>
+  <data name="Rating" xml:space="preserve">
+    <value>Đánh giá</value>
+  </data>
+  <data name="5StarsAndUp" xml:space="preserve">
+    <value>5 sao trở lên</value>
+  </data>
+  <data name="4StarsAndUp" xml:space="preserve">
+    <value>4 sao trở lên</value>
+  </data>
+  <data name="3StarsAndUp" xml:space="preserve">
+    <value>3 sao trở lên</value>
+  </data>
+  <data name="2StarsAndUp" xml:space="preserve">
+    <value>2 sao trở lên</value>
+  </data>
+  <data name="SearchProductsPlaceholder" xml:space="preserve">
+    <value>Tìm kiếm sản phẩm...</value>
+  </data>
+  <data name="Sort" xml:space="preserve">
+    <value>Sắp xếp</value>
+  </data>
+  <data name="NameAZ" xml:space="preserve">
+    <value>Tên A-Z</value>
+  </data>
+  <data name="NameZA" xml:space="preserve">
+    <value>Tên Z-A</value>
+  </data>
+  <data name="PriceAscending" xml:space="preserve">
+    <value>Giá tăng dần</value>
+  </data>
+  <data name="PriceDescending" xml:space="preserve">
+    <value>Giá giảm dần</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Chi tiết</value>
+  </data>
+  <data name="AddToCart" xml:space="preserve">
+    <value>Thêm vào giỏ</value>
+  </data>
+  <data name="OutOfStock" xml:space="preserve">
+    <value>Hết hàng</value>
+  </data>
+  <data name="NoProductsFound" xml:space="preserve">
+    <value>Không tìm thấy sản phẩm</value>
+  </data>
+  <data name="TryDifferentKeywords" xml:space="preserve">
+    <value>Hãy thử tìm kiếm với từ khóa khác hoặc chọn danh mục khác</value>
+  </data>
+  <data name="BackToProducts" xml:space="preserve">
+    <value>Về trang sản phẩm</value>
+  </data>
+</root> 

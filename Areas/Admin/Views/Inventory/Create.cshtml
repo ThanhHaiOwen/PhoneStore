@@ -1,0 +1,77 @@
+@model PhoneStore.Models.InventoryReceiptCreateViewModel
+@{
+    ViewData["Title"] = "Tạo phiếu nhập kho";
+}
+
+<h2 class="mb-4">Tạo phiếu nhập kho</h2>
+
+<form asp-action="Create" enctype="multipart/form-data" method="post">
+    <div class="mb-3">
+        <label asp-for="PurchaseOrderId" class="form-label">Chọn đơn đặt hàng (PO)</label>
+        <select asp-for="PurchaseOrderId" class="form-select" asp-items="Model.PurchaseOrders">
+            <option value="">-- Chọn PO --</option>
+        </select>
+        <span asp-validation-for="PurchaseOrderId" class="text-danger"></span>
+    </div>
+
+    <div id="po-items-section">
+        @if (Model.PurchaseOrderItems != null && Model.PurchaseOrderItems.Any())
+        {
+            <h5>Sản phẩm trong PO</h5>
+            <table class="table table-bordered align-middle">
+                <thead>
+                    <tr>
+                        <th>Tên sản phẩm</th>
+                        <th>Số lượng đặt</th>
+                        <th>Số lượng đã nhận</th>
+                        <th>Số lượng còn lại</th>
+                        <th>Số lượng nhập kho</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @for (int i = 0; i < Model.PurchaseOrderItems.Count; i++)
+                {
+                    var item = Model.PurchaseOrderItems[i];
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.OrderedQuantity</td>
+                        <td>@item.ReceivedQuantity</td>
+                        <td>@item.RemainingQuantity</td>
+                        <td>
+                            <input type="number" name="ReceivedItems[@i].Quantity" min="0" max="@item.RemainingQuantity" class="form-control" value="0" required />
+                            <input type="hidden" name="ReceivedItems[@i].ProductId" value="@item.ProductId" />
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="alert alert-info">Vui lòng chọn PO để hiển thị sản phẩm.</div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label for="attachments" class="form-label">Đính kèm file (PDF/JPG, tối đa 5MB mỗi file, chọn nhiều file)</label>
+        <input type="file" name="Attachments" id="attachments" class="form-control" accept=".pdf,.jpg,.jpeg,.png" multiple required />
+        <span class="text-danger" asp-validation-for="Attachments"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Notes" class="form-label">Ghi chú</label>
+        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Notes" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Lưu phiếu nhập kho</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Quay lại</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Nếu muốn load động sản phẩm khi chọn PO, có thể dùng AJAX ở đây
+        // (tuỳ backend đã hỗ trợ hay chưa)
+    </script>
+} 

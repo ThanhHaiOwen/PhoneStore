@@ -1,0 +1,303 @@
+﻿@inject IViewLocalizer Localizer
+<!DOCTYPE html>
+<html lang="@System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName" data-theme="@ViewBag.Theme ?? "light"">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PhoneStore - @Localizer["PhoneStore"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/lucky-wheel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/PhoneStore.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+</head>
+<body>
+    <header>
+        <!-- Top Bar -->
+        <div class="bg-primary text-white py-2">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <small><i class="fas fa-phone me-2"></i>@Localizer["Hotline"] | <i class="fas fa-envelope me-2"></i>@Localizer["Email"]</small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <small><i class="fas fa-truck me-2"></i>@Localizer["FreeShipping"]</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+            <div class="container">
+                <!-- Logo -->
+                <a class="navbar-brand fw-bold fs-3 text-primary" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-mobile-alt me-2"></i>@Localizer["PhoneStore"]
+                </a>
+
+                <!-- Search Bar -->
+                <div class="d-none d-lg-flex flex-grow-1 mx-4">
+                    <form class="d-flex w-100" asp-controller="Products" asp-action="Index" method="get">
+                        <div class="input-group">
+                            <input class="form-control" type="search" name="searchString" id="searchBox" autocomplete="off" placeholder="@Localizer["SearchPlaceholder"]" aria-label="Search">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <div id="search-suggestions" class="position-absolute bg-white border rounded shadow-sm w-100" style="z-index:1000;top:100%;left:0;display:none;"></div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right Navigation -->
+                <div class="navbar-nav ms-auto align-items-center">
+                    <!-- Theme Toggle -->
+                    <div class="nav-item me-3">
+                        <button id="theme-toggle" class="btn btn-link nav-link p-2" aria-label="Toggle theme">
+                            🌙
+                        </button>
+                    </div>
+                    
+                    <!-- Language Selector -->
+                    <div class="nav-item me-3">
+                        @{
+                            var currentCulture = System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
+                        }
+                        <select id="languageSelector" class="form-select form-select-sm" style="width: auto;">
+                            @if (currentCulture == "en-US")
+                            {
+                                <option value="en-US" selected>English</option>
+                                <option value="vi-VN">Tiếng Việt</option>
+                            }
+                            else
+                            {
+                                <option value="en-US">English</option>
+                                <option value="vi-VN" selected>Tiếng Việt</option>
+                            }
+                        </select>
+                    </div>
+                    
+                    <!-- User Account -->
+                    <partial name="_LoginPartial" />
+                    
+                    <!-- Cart -->
+                    <a class="nav-link position-relative me-3" asp-controller="Cart" asp-action="Index">
+                        <i class="fas fa-shopping-cart fa-lg"></i>
+                        @await Component.InvokeAsync("CartBadge")
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Category Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#categoryNavbar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="categoryNavbar">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home me-1"></i>@Localizer["Home"]
+                            </a>
+                        </li>
+                        
+                        @{
+                            var categories = await Component.InvokeAsync("CategoryMenu");
+                        }
+                        @categories
+                        
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="About">
+                                <i class="fas fa-info-circle me-1"></i>@Localizer["About"]
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Contact">
+                                <i class="fas fa-envelope me-1"></i>@Localizer["Contact"]
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="LuckyWheel" asp-action="Index">
+                                <i class="fas fa-dice me-1"></i>Quay May Mắn
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/Vouchers/MyVouchers">
+                                @Localizer["MyVouchers"]
+                                @using PhoneStore.Services
+                                @inject IVoucherService VoucherService
+                                @{
+                                    var userId = User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                                    int voucherCount = 0;
+                                    if (!string.IsNullOrEmpty(userId))
+                                    {
+                                        voucherCount = await VoucherService.CountUserUnredeemedAsync(userId);
+                                    }
+                                }
+                                @if (voucherCount > 0)
+                                {
+                                    <span class="badge bg-danger">@voucherCount</span>
+                                }
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+        @Html.AntiForgeryToken()
+        @RenderBody()
+    </main>
+
+    <footer class="bg-dark text-white py-5 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-mobile-alt me-2"></i>@Localizer["PhoneStore"]
+                    </h5>
+                    <p class="text-muted">@Localizer["PhoneStoreDescription"]</p>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="text-white"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="text-white"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="mb-3">@Localizer["Products"]</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["ApplePhones"]</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["SamsungPhones"]</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["XiaomiPhones"]</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["Tablets"]</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["Accessories"]</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="mb-3">@Localizer["Support"]</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["WarrantyPolicy"]</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["PurchaseGuide"]</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["ReturnPolicy"]</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["FAQ"]</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["Contact"]</a></li>
+                    </ul>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6 class="mb-3">@Localizer["ContactInfo"]</h6>
+                    <ul class="list-unstyled text-muted">
+                        <li><i class="fas fa-map-marker-alt me-2"></i>@Localizer["Address"]</li>
+                        <li><i class="fas fa-phone me-2"></i>1900-xxxx</li>
+                        <li><i class="fas fa-envelope me-2"></i>info@phonestore.vn</li>
+                        <li><i class="fas fa-clock me-2"></i>@Localizer["WorkingHours"]</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">@Localizer["Copyright"]</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <img src="https://via.placeholder.com/200x30/333/fff?text=@Localizer["PaymentMethods"]" alt="@Localizer["PaymentMethods"]" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/theme-toggle.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <!-- Tidio Chat Widget -->
+    <script src="//code.tidio.co/fnhgukfsinzxyymqzgromllundseycwx.js" async></script>
+</body>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var searchBox = document.getElementById('searchBox');
+    var suggestions = document.getElementById('search-suggestions');
+    var timer = null;
+    searchBox.addEventListener('input', function() {
+        clearTimeout(timer);
+        var val = this.value.trim();
+        if (val.length < 2) {
+            suggestions.style.display = 'none';
+            suggestions.innerHTML = '';
+            return;
+        }
+        timer = setTimeout(function() {
+            fetch('/Products/Suggest?term=' + encodeURIComponent(val))
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length === 0) {
+                        suggestions.style.display = 'none';
+                        suggestions.innerHTML = '';
+                        return;
+                    }
+                    suggestions.innerHTML = data.map(p => `
+                        <a href="/Products/Details/${p.id}" class="d-flex align-items-center px-3 py-2 text-decoration-none text-dark suggestion-item" style="border-bottom:1px solid #eee;">
+                            <img src="${p.image || '/images/products/default.png'}" alt="${p.name}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;margin-right:12px;">
+                            <span>${p.name}</span>
+                        </a>
+                    `).join('');
+                    suggestions.style.display = 'block';
+                });
+        }, 200);
+    });
+    document.addEventListener('click', function(e) {
+        if (!searchBox.contains(e.target) && !suggestions.contains(e.target)) {
+            suggestions.style.display = 'none';
+        }
+    });
+    searchBox.addEventListener('focus', function() {
+        if (suggestions.innerHTML.trim() !== '') suggestions.style.display = 'block';
+    });
+});
+
+// Language selector functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const languageSelector = document.getElementById('languageSelector');
+    if (languageSelector) {
+        languageSelector.addEventListener('change', function() {
+            const selectedCulture = this.value;
+            const currentUrl = window.location.pathname + window.location.search;
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('culture', selectedCulture);
+            formData.append('returnUrl', currentUrl);
+            
+            // Send POST request to Language controller
+            fetch('/Language/SetLanguage', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                }
+            }).then(() => {
+                // Reload the page to apply the new culture
+                window.location.reload();
+            }).catch(error => {
+                console.error('Error setting language:', error);
+                // Fallback: reload with culture parameter
+                window.location.href = currentUrl + (currentUrl.includes('?') ? '&' : '?') + 'culture=' + selectedCulture;
+            });
+        });
+    }
+});
+</script>
+</html>

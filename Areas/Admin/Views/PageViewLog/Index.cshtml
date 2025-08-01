@@ -1,0 +1,276 @@
+@{
+    ViewData["Title"] = "Thống kê truy cập";
+}
+
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>
+                        Thống kê truy cập website
+                    </h1>
+                    <p class="text-muted mb-0">Theo dõi hành vi người dùng và hiệu suất website</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="@Url.Action("Analytics", "PageViewLog")" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-bar me-2"></i>Phân tích chi tiết
+                    </a>
+                    <a href="@Url.Action("RecentLogs", "PageViewLog")" class="btn btn-outline-info">
+                        <i class="fas fa-list me-2"></i>Logs gần đây
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tổng lượt xem (30 ngày)
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @ViewBag.TotalPageViews.ToString("N0")
+                            </div>
+                            <small class="text-muted">Tất cả trang</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-eye fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Khách hàng duy nhất
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @ViewBag.UniqueVisitors.ToString("N0")
+                            </div>
+                            <small class="text-muted">Theo IP address</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Thời gian trung bình
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @ViewBag.AverageTimeOnPage.ToString("F1")s
+                            </div>
+                            <small class="text-muted">Trên mỗi trang</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Tỷ lệ tương tác
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @(ViewBag.TotalPageViews > 0 ? (ViewBag.UniqueVisitors * 100.0 / ViewBag.TotalPageViews).ToString("F1") : "0")%
+                            </div>
+                            <small class="text-muted">Khách hàng / Lượt xem</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-percentage fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Trang được truy cập nhiều nhất
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Trang</th>
+                                    <th>Lượt xem</th>
+                                    <th>Tỷ lệ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (ViewBag.TopPages != null)
+                                {
+                                    int totalViews = ViewBag.TotalPageViews;
+                                    foreach (var pageItem in ViewBag.TopPages)
+                                    {
+                                        double percentage = totalViews > 0 ? (pageItem.Value * 100.0 / totalViews) : 0;
+                                        <tr>
+                                            <td>
+                                                <small class="text-muted">@pageItem.Key</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-primary">@pageItem.Value.ToString("N0")</span>
+                                            </td>
+                                            <td>
+                                                <div class="progress" style="height: 20px;">
+                                                    <div class="progress-bar bg-success" style="width: @percentage%">
+                                                        @percentage.ToString("F1")%
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Thiết bị và trình duyệt
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Trình duyệt phổ biến</h6>
+                            @if (ViewBag.TopBrowsers != null)
+                            {
+                                foreach (var browser in ViewBag.TopBrowsers)
+                                {
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>@browser.Key</span>
+                                        <span class="badge bg-info">@browser.Value</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Hệ điều hành</h6>
+                            @if (ViewBag.TopOperatingSystems != null)
+                            {
+                                foreach (var os in ViewBag.TopOperatingSystems)
+                                {
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>@os.Key</span>
+                                        <span class="badge bg-success">@os.Value</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <h6 class="text-primary">Loại thiết bị</h6>
+                            @if (ViewBag.TopDevices != null)
+                            {
+                                foreach (var device in ViewBag.TopDevices)
+                                {
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>@device.Key</span>
+                                        <span class="badge bg-warning">@device.Value</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-cogs me-2"></i>
+                        Quản lý logs
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Tính năng</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Xem logs gần đây</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Lọc theo ngày</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Phân tích chi tiết</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Dọn dẹp logs cũ</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Hành động</h6>
+                            <div class="d-grid gap-2">
+                                <a href="@Url.Action("RecentLogs", "PageViewLog")" class="btn btn-outline-primary">
+                                    <i class="fas fa-list me-2"></i>Xem logs gần đây
+                                </a>
+                                <a href="@Url.Action("LogsByDate", "PageViewLog")" class="btn btn-outline-info">
+                                    <i class="fas fa-calendar me-2"></i>Lọc theo ngày
+                                </a>
+                                <form asp-action="CleanupOldLogs" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-warning" onclick="return confirm('Bạn có chắc muốn xóa logs cũ?')">
+                                        <i class="fas fa-trash me-2"></i>Dọn dẹp logs cũ
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto refresh every 5 minutes
+        setTimeout(function() {
+            location.reload();
+        }, 300000);
+    </script>
+} 

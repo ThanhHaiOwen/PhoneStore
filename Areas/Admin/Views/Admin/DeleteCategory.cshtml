@@ -1,0 +1,98 @@
+@model PhoneStore.Models.Category
+
+@{
+    ViewData["Title"] = "Xóa danh mục";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-trash me-2"></i>Xóa danh mục</h2>
+    <a asp-action="Categories" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Quay lại
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-1"></i>Xác nhận xóa</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-warning me-1"></i>Cảnh báo!</h6>
+                    <p class="mb-0">Bạn có chắc chắn muốn xóa danh mục <strong>"@Model.Name"</strong>? Hành động này không thể hoàn tác.</p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Thông tin danh mục:</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>ID:</strong> @Model.Id</li>
+                            <li><strong>Tên:</strong> @Model.Name</li>
+                            <li><strong>Trạng thái:</strong> 
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-success">Hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Không hoạt động</span>
+                                }
+                            </li>
+                            <li><strong>Ngày tạo:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <h6>Mô tả:</h6>
+                            <p class="text-muted">@Model.Description</p>
+                        }
+                        
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <h6>Ảnh:</h6>
+                            <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded" style="max-height: 100px;" />
+                        }
+                    </div>
+                </div>
+                
+                <form asp-action="DeleteCategory" method="post" class="mt-4">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>Xác nhận xóa
+                        </button>
+                        <a asp-action="Categories" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-1"></i>Lưu ý</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+                        <strong>Không thể hoàn tác:</strong> Sau khi xóa, danh mục sẽ bị mất vĩnh viễn
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-link text-info me-1"></i>
+                        <strong>Sản phẩm liên quan:</strong> Các sản phẩm thuộc danh mục này sẽ không bị xóa
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-archive text-secondary me-1"></i>
+                        <strong>Dữ liệu:</strong> Chỉ xóa thông tin danh mục, không ảnh hưởng đến sản phẩm
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div> 

@@ -1,0 +1,127 @@
+@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>
+
+@{
+    ViewData["Title"] = "Quản lý Roles";
+}
+
+<div class="container mt-4">
+    <h2>Quản lý Roles</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["InfoMessage"]
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Tạo Role mới</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="CreateRole" method="post">
+                        <div class="form-group">
+                            <label for="roleName">Tên Role:</label>
+                            <input type="text" class="form-control" id="roleName" name="roleName" placeholder="Nhập tên role" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-2">Tạo Role</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Đảm bảo Role User</h5>
+                </div>
+                <div class="card-body">
+                    <p>Kiểm tra và tạo role "User" cho khách hàng nếu chưa có.</p>
+                    <form asp-action="EnsureUserRole" method="post">
+                        <button type="submit" class="btn btn-success">Đảm bảo Role User</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quản lý Users</h5>
+                </div>
+                <div class="card-body">
+                    <p>Xem danh sách tất cả users và cấp quyền Admin.</p>
+                    <a asp-action="Users" class="btn btn-info">Quản lý Users</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Danh sách Roles</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tên Role</th>
+                                <th>Normalized Name</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var role in Model)
+                            {
+                                <tr>
+                                    <td>@role.Id</td>
+                                    <td>@role.Name</td>
+                                    <td>@role.NormalizedName</td>
+                                    <td>
+                                        <form asp-action="DeleteRole" method="post" style="display: inline;">
+                                            <input type="hidden" name="roleId" value="@role.Id" />
+                                            <button type="submit" class="btn btn-danger btn-sm" 
+                                                    onclick="return confirm('Bạn có chắc chắn muốn xóa role này?')">
+                                                Xóa
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Chưa có role nào trong hệ thống.</p>
+            }
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-controller="Admin" asp-action="Index" asp-area="Admin" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Quay lại Admin
+        </a>
+    </div>
+</div> 

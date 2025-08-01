@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Title" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>About PhoneStore</value>
+  </data>
+  <data name="AboutDescription" xml:space="preserve">
+    <value>Leading mobile phone retailer in Vietnam with over 10 years of experience in mobile device retail.</value>
+  </data>
+  <data name="AboutCommitment" xml:space="preserve">
+    <value>We are committed to bringing customers high-quality products, reasonable prices and the best customer service.</value>
+  </data>
+  <data name="Mission" xml:space="preserve">
+    <value>Mission</value>
+  </data>
+  <data name="MissionDescription" xml:space="preserve">
+    <value>Bring advanced technology closer to Vietnamese users, provide excellent shopping experience and thoughtful after-sales service.</value>
+  </data>
+  <data name="Vision" xml:space="preserve">
+    <value>Vision</value>
+  </data>
+  <data name="VisionDescription" xml:space="preserve">
+    <value>Become Vietnam's leading mobile phone store chain, trusted and chosen first by customers when shopping for mobile devices.</value>
+  </data>
+  <data name="CoreValues" xml:space="preserve">
+    <value>Core Values</value>
+  </data>
+  <data name="Trust" xml:space="preserve">
+    <value>Trust</value>
+  </data>
+  <data name="TrustDescription" xml:space="preserve">
+    <value>Commitment to sell genuine products, transparent pricing</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="QualityDescription" xml:space="preserve">
+    <value>High quality products, perfect service</value>
+  </data>
+  <data name="Dedication" xml:space="preserve">
+    <value>Dedication</value>
+  </data>
+  <data name="DedicationDescription" xml:space="preserve">
+    <value>Serving customers with dedication and enthusiasm</value>
+  </data>
+  <data name="Innovation" xml:space="preserve">
+    <value>Innovation</value>
+  </data>
+  <data name="InnovationDescription" xml:space="preserve">
+    <value>Always update the latest technology</value>
+  </data>
+  <data name="YearsExperience" xml:space="preserve">
+    <value>Years of experience</value>
+  </data>
+  <data name="TrustedCustomers" xml:space="preserve">
+    <value>Trusted customers</value>
+  </data>
+  <data name="DiverseProducts" xml:space="preserve">
+    <value>Diverse products</value>
+  </data>
+  <data name="CustomerSupport" xml:space="preserve">
+    <value>Customer support</value>
+  </data>
+  <data name="OurTeam" xml:space="preserve">
+    <value>Our Team</value>
+  </data>
+  <data name="CEO" xml:space="preserve">
+    <value>CEO &amp; Founder</value>
+  </data>
+  <data name="CEODescription" xml:space="preserve">
+    <value>With over 15 years of experience in technology and retail.</value>
+  </data>
+  <data name="CTO" xml:space="preserve">
+    <value>CTO</value>
+  </data>
+  <data name="CTODescription" xml:space="preserve">
+    <value>Technology expert with extensive knowledge of mobile devices.</value>
+  </data>
+  <data name="CMO" xml:space="preserve">
+    <value>CMO</value>
+  </data>
+  <data name="CMODescription" xml:space="preserve">
+    <value>Marketing expert with ability to build strong brands.</value>
+  </data>
+  <data name="ContactUs" xml:space="preserve">
+    <value>Contact Us</value>
+  </data>
+  <data name="ContactDescription" xml:space="preserve">
+    <value>Visit our store or contact us for consultation</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+</root> 

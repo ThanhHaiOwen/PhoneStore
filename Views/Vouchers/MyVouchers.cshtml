@@ -1,0 +1,69 @@
+@model List<PhoneStore.Models.UserVoucher>
+@{
+    ViewData["Title"] = "My Vouchers";
+    var unclaimed = ViewBag.UnclaimedVouchers as List<PhoneStore.Models.Voucher>;
+    var message = TempData["Message"] as string;
+}
+<h1>My Vouchers</h1>
+@if (!string.IsNullOrEmpty(message)) { <div class="alert alert-info">@message</div> }
+<table class="table">
+    <thead>
+        <tr>
+            <th>Code</th><th>Discount</th><th>Valid Until</th><th>Remaining Uses</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var uv in Model)
+    {
+        <tr>
+            <td>@uv.Voucher.Code</td>
+            <td>
+                @(uv.Voucher.Type == PhoneStore.Models.VoucherType.Percent
+                    ? uv.Voucher.DiscountValue.ToString("N0") + "%"
+                    : uv.Voucher.DiscountValue.ToString("N0", new System.Globalization.CultureInfo("vi-VN")) + " VNĐ")
+            </td>
+            <td>@uv.Voucher.EndDate.ToShortDateString()</td>
+            <td>@(uv.Voucher.PerUserUsageLimit - uv.RedeemedCount)</td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (unclaimed != null && unclaimed.Any())
+{
+    <h2>Claim New Voucher</h2>
+    <form method="post" asp-action="Claim">
+        <select name="code" class="form-select">
+            @foreach (var v in unclaimed)
+            {
+                <option value="@v.Code" data-start="@v.StartDate.ToString("o")">
+                    @v.Code ( @v.DiscountValue.ToString("N0", new System.Globalization.CultureInfo("vi-VN")) VNĐ )
+                    @if (DateTime.Now < v.StartDate)
+                    {
+                        <span class="countdown-timer" data-start="@v.StartDate.ToString("o")" id="countdown-@v.Id"></span>
+                    }
+                </option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary mt-2">Claim</button>
+    </form>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.countdown-timer').forEach(function(el) {
+            var startTime = new Date(el.dataset.start).getTime();
+            var timer = setInterval(function() {
+                var now = new Date().getTime();
+                var distance = startTime - now;
+                if (distance > 0) {
+                    var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    el.textContent = `Còn lại: ${hours}h ${minutes}m ${seconds}s`;
+                } else {
+                    el.textContent = "Đã mở!";
+                    clearInterval(timer);
+                }
+            }, 1000);
+        });
+    });
+    </script>
+} 

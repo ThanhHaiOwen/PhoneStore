@@ -1,0 +1,53 @@
+@using Microsoft.AspNetCore.Identity
+@using PhoneStore.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject IViewLocalizer Localizer
+
+<ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = !string.IsNullOrEmpty(currentUser?.FirstName) && !string.IsNullOrEmpty(currentUser?.LastName) 
+        ? $"{currentUser.FirstName} {currentUser.LastName}" 
+        : currentUser?.Email ?? User.Identity?.Name;
+    
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user-circle me-1"></i>@displayName
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+            @if (User.IsInRole("Admin"))
+            {
+                <li><a class="dropdown-item" asp-area="Admin" asp-controller="Admin" asp-action="Index"><i class="fas fa-tachometer-alt me-2"></i>@Localizer["AdminDashboard"]</a></li>
+                <li><hr class="dropdown-divider"></li>
+            }
+            <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="fas fa-user me-2"></i>@Localizer["AccountInfo"]</a></li>
+            <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><i class="fas fa-key me-2"></i>@Localizer["ChangePassword"]</a></li>
+            <li><a class="dropdown-item" asp-controller="Orders" asp-action="MyOrders"><i class="fas fa-shopping-bag me-2"></i>@Localizer["MyOrders"]</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-heart me-2"></i>@Localizer["FavoriteProducts"]</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form class="form-inline" asp-controller="Account" asp-action="Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                    <button type="submit" class="dropdown-item">
+                        <i class="fas fa-sign-out-alt me-2"></i>@Localizer["Logout"]
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Account" asp-action="Login">
+            <i class="fas fa-sign-in-alt me-1"></i>@Localizer["Login"]
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link btn btn-primary btn-sm text-white ms-2" asp-controller="Account" asp-action="Register">
+            <i class="fas fa-user-plus me-1"></i>@Localizer["Register"]
+        </a>
+    </li>
+}
+</ul> 

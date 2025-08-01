@@ -1,0 +1,183 @@
+@inject IViewLocalizer Localizer
+@{
+    ViewData["Title"] = Localizer["Title"];
+}
+
+<div class="container py-4">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-6">
+            <h1 class="display-4 mb-4">@Localizer["AboutTitle"]</h1>
+            <p class="lead">@Localizer["AboutDescription"]</p>
+            <p>@Localizer["AboutCommitment"]</p>
+        </div>
+        <div class="col-lg-6">
+            <img src="https://via.placeholder.com/600x400/007bff/ffffff?text=PhoneStore+Store" class="img-fluid rounded" alt="PhoneStore Store">
+        </div>
+    </div>
+
+    <!-- Mission & Vision -->
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-bullseye fa-3x text-primary mb-3"></i>
+                    <h4>@Localizer["Mission"]</h4>
+                    <p>@Localizer["MissionDescription"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-eye fa-3x text-success mb-3"></i>
+                    <h4>@Localizer["Vision"]</h4>
+                    <p>@Localizer["VisionDescription"]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Values -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">@Localizer["CoreValues"]</h2>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="text-center">
+                <i class="fas fa-heart fa-3x text-danger mb-3"></i>
+                <h5>@Localizer["Trust"]</h5>
+                <p class="text-muted">@Localizer["TrustDescription"]</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="text-center">
+                <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                <h5>@Localizer["Quality"]</h5>
+                <p class="text-muted">@Localizer["QualityDescription"]</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="text-center">
+                <i class="fas fa-handshake fa-3x text-info mb-3"></i>
+                <h5>@Localizer["Dedication"]</h5>
+                <p class="text-muted">@Localizer["DedicationDescription"]</p>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="text-center">
+                <i class="fas fa-rocket fa-3x text-primary mb-3"></i>
+                <h5>@Localizer["Innovation"]</h5>
+                <p class="text-muted">@Localizer["InnovationDescription"]</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="bg-primary text-white py-5 rounded">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <h2 class="display-4 fw-bold">10+</h2>
+                        <p class="mb-0">@Localizer["YearsExperience"]</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h2 class="display-4 fw-bold">50K+</h2>
+                        <p class="mb-0">@Localizer["TrustedCustomers"]</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h2 class="display-4 fw-bold">1000+</h2>
+                        <p class="mb-0">@Localizer["DiverseProducts"]</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <h2 class="display-4 fw-bold">24/7</h2>
+                        <p class="mb-0">@Localizer["CustomerSupport"]</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">@Localizer["OurTeam"]</h2>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <img src="https://via.placeholder.com/150x150/007bff/ffffff?text=CEO" class="rounded-circle mb-3" alt="CEO">
+                    <h5>Nguyễn Văn A</h5>
+                    <p class="text-muted">@Localizer["CEO"]</p>
+                    <p class="small">@Localizer["CEODescription"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <img src="https://via.placeholder.com/150x150/28a745/ffffff?text=CTO" class="rounded-circle mb-3" alt="CTO">
+                    <h5>Trần Thị B</h5>
+                    <p class="text-muted">@Localizer["CTO"]</p>
+                    <p class="small">@Localizer["CTODescription"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <img src="https://via.placeholder.com/150x150/dc3545/ffffff?text=CMO" class="rounded-circle mb-3" alt="CMO">
+                    <h5>Lê Văn C</h5>
+                    <p class="text-muted">@Localizer["CMO"]</p>
+                    <p class="small">@Localizer["CMODescription"]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Info -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3>@Localizer["ContactUs"]</h3>
+                    <p class="text-muted">@Localizer["ContactDescription"]</p>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <i class="fas fa-map-marker-alt fa-2x text-primary mb-2"></i>
+                            <h6>@Localizer["Address"]</h6>
+                            <p class="text-muted">123 Đường ABC, Quận 1, TP.HCM</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-phone fa-2x text-primary mb-2"></i>
+                            <h6>@Localizer["Phone"]</h6>
+                            <p class="text-muted">1900-xxxx</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fas fa-envelope fa-2x text-primary mb-2"></i>
+                            <h6>@Localizer["Email"]</h6>
+                            <p class="text-muted">info@phonestore.vn</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.rounded-circle {
+    border: 3px solid #f8f9fa;
+}
+</style> 

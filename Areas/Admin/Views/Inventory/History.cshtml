@@ -1,0 +1,44 @@
+@model IEnumerable<PhoneStore.Models.InventoryReceipt>
+@{
+    ViewData["Title"] = "Lịch sử giao dịch kho";
+}
+
+<h2 class="mb-4">Lịch sử giao dịch kho</h2>
+<a class="btn btn-secondary mb-3" asp-action="Index">Quay lại danh sách phiếu nhập kho</a>
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Mã phiếu</th>
+            <th>Ngày nhập</th>
+            <th>Người tạo</th>
+            <th>Tổng tiền</th>
+            <th>Sản phẩm nhập kho</th>
+            <th>Chức năng</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.ReceiptCode</td>
+                <td>@r.ReceiptDate.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@r.CreatedBy</td>
+                <td>@r.TotalAmount.ToString("N0") đ</td>
+                <td>
+                    <ul class="mb-0">
+                    @foreach (var item in r.Items)
+                    {
+                        <li>@item.Product?.Name - SL: @item.Quantity - Đơn giá: @item.UnitCost.ToString("N0")</li>
+                    }
+                    </ul>
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-primary" asp-action="Edit" asp-route-id="@r.Id">Sửa</a>
+                    <form asp-action="Delete" asp-route-id="@r.Id" method="post" style="display:inline" onsubmit="return confirm('Bạn có chắc muốn xóa phiếu này?');">
+                        <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table> 

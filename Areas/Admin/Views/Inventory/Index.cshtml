@@ -1,0 +1,33 @@
+@model IEnumerable<PhoneStore.Models.InventoryReceipt>
+@{
+    ViewData["Title"] = "Quản lý phiếu nhập kho";
+}
+<h2 class="mb-4">Quản lý phiếu nhập kho</h2>
+<a class="btn btn-success mb-3" asp-action="Create">+ Tạo phiếu nhập mới</a>
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Mã phiếu nhập</th>
+            <th>PO liên kết</th>
+            <th>Ngày nhập</th>
+            <th>Tổng tiền</th>
+            <th>Người tạo</th>
+            <th>Chức năng</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.ReceiptCode</td>
+                <td>@r.PurchaseOrder?.OrderCode</td>
+                <td>@r.ReceiptDate.ToString("dd/MM/yyyy")</td>
+                <td>@r.TotalAmount.ToString("N0") đ</td>
+                <td>@r.CreatedBy</td>
+                <td>
+                    <a class="btn btn-sm btn-info" asp-action="Details" asp-route-id="@r.Id">Chi tiết</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table> 

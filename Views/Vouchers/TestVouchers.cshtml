@@ -1,0 +1,181 @@
+@{
+    ViewData["Title"] = "Test Vouchers";
+    var allVouchers = ViewBag.AllVouchers as List<PhoneStore.Models.UserVoucher>;
+    var usableVouchers = ViewBag.UsableVouchers as List<PhoneStore.Models.Voucher>;
+    var debugInfo = ViewBag.DebugInfo as List<PhoneStore.Services.VoucherDebugInfo>;
+    var cartTotal = ViewBag.CartTotal as decimal?;
+    var userId = ViewBag.UserId as string;
+    var now = DateTime.UtcNow;
+    var message = TempData["Message"] as string;
+}
+
+<h1>Test Vouchers</h1>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+<div class="alert alert-info">
+    <strong>User ID:</strong> @userId<br>
+    <strong>Cart Total:</strong> @(cartTotal?.ToString("N0"))₫<br>
+    <strong>Current Time:</strong> @now.ToString("yyyy-MM-dd HH:mm:ss UTC")
+</div>
+
+<div class="mb-3">
+    <form method="post" asp-action="CreateTestVoucher" style="display: inline;">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-success">Create Test Voucher (100k off, min 1M)</button>
+    </form>
+    
+    <form method="post" asp-action="ClaimAllVouchers" style="display: inline; margin-left: 10px;">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-primary">Claim All Available Vouchers</button>
+    </form>
+</div>
+
+<h2>Debug Information (@debugInfo?.Count)</h2>
+@if (debugInfo != null && debugInfo.Any())
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Active</th>
+                <th>Date Range</th>
+                <th>Global Limit</th>
+                <th>User Limit</th>
+                <th>Min Total</th>
+                <th>Usable</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var info in debugInfo)
+            {
+                <tr class="@(info.IsUsable ? "table-success" : "table-danger")">
+                    <td>@info.Voucher.Code</td>
+                    <td>@(info.IsActive ? "✓" : "✗")</td>
+                    <td>@(info.IsInDateRange ? "✓" : "✗")</td>
+                    <td>@(info.IsUnderGlobalLimit ? "✓" : "✗")</td>
+                    <td>@(info.IsUnderUserLimit ? "✓" : "✗")</td>
+                    <td>@(info.MeetsMinTotal ? "✓" : "✗")</td>
+                    <td><strong>@(info.IsUsable ? "YES" : "NO")</strong></td>
+                    <td>
+                        <small>
+                            <strong>Date:</strong> @info.Voucher.StartDate.ToString("yyyy-MM-dd") - @info.Voucher.EndDate.ToString("yyyy-MM-dd")<br>
+                            <strong>Global:</strong> @info.Voucher.UsedCount/@info.Voucher.GlobalUsageLimit<br>
+                            <strong>User:</strong> @info.UserVoucher.RedeemedCount/@info.Voucher.PerUserUsageLimit<br>
+                            <strong>Min Total:</strong> @info.Voucher.MinOrderTotal.ToString("N0", new System.Globalization.CultureInfo("vi-VN")) VNĐ (Cart: @info.CartTotal.ToString("N0", new System.Globalization.CultureInfo("vi-VN")) VNĐ)
+                        </small>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h2>Tất cả voucher của user (@allVouchers.Count)</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Type</th>
+            <th>Discount</th>
+            <th>Min Total</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Is Active</th>
+            <th>Used/Global Limit</th>
+            <th>Redeemed/User Limit</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var uv in allVouchers)
+        {
+            var isActive = uv.Voucher.IsActive;
+            var isInDateRange = uv.Voucher.StartDate <= now && uv.Voucher.EndDate >= now;
+            var isUnderGlobalLimit = uv.Voucher.UsedCount < uv.Voucher.GlobalUsageLimit;
+            var isUnderUserLimit = uv.RedeemedCount < uv.Voucher.PerUserUsageLimit;
+            var meetsMinTotal = cartTotal >= uv.Voucher.MinOrderTotal;
+            
+            var isUsable = isActive && isInDateRange && isUnderGlobalLimit && isUnderUserLimit && meetsMinTotal;
+            var statusClass = isUsable ? "table-success" : "table-danger";
+            var statusText = isUsable ? "Usable" : "Not Usable";
+            
+            <tr class="@statusClass">
+                <td>@uv.Voucher.Code</td>
+                <td>@uv.Voucher.Type</td>
+                <td>
+                    @uv.Voucher.DiscountValue.ToString("N0", new System.Globalization.CultureInfo("vi-VN")) VNĐ
+                </td>
+                <td>@uv.Voucher.MinOrderTotal.ToString("N0", new System.Globalization.CultureInfo("vi-VN")) VNĐ</td>
+                <td>@uv.Voucher.StartDate.ToString("yyyy-MM-dd")</td>
+                <td>@uv.Voucher.EndDate.ToString("yyyy-MM-dd")</td>
+                <td>@(uv.Voucher.IsActive ? "Yes" : "No")</td>
+                <td>@uv.Voucher.UsedCount/@uv.Voucher.GlobalUsageLimit</td>
+                <td>@uv.RedeemedCount/@uv.Voucher.PerUserUsageLimit</td>
+                <td>
+                    <strong>@statusText</strong>
+                    @if (!isUsable)
+                    {
+                        <br><small class="text-muted">
+                            @if (!isActive) { <span>Inactive</span> }
+                            @if (!isInDateRange) { <span>Date Range</span> }
+                            @if (!isUnderGlobalLimit) { <span>Global Limit</span> }
+                            @if (!isUnderUserLimit) { <span>User Limit</span> }
+                            @if (!meetsMinTotal) { <span>Min Total</span> }
+                        </small>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Voucher có thể sử dụng (@usableVouchers.Count)</h2>
+@if (usableVouchers.Any())
+{
+    <table class="table table-success">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Type</th>
+                <th>Discount</th>
+                <th>Min Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var voucher in usableVouchers)
+            {
+                <tr>
+                    <td>@voucher.Code</td>
+                    <td>@voucher.Type</td>
+                    <td>
+                        @voucher.DiscountValue.ToString("N0", new System.Globalization.CultureInfo("vi-VN")) VNĐ
+                    </td>
+                    <td>@voucher.MinOrderTotal.ToString("N0", new System.Globalization.CultureInfo("vi-VN")) VNĐ</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-warning">
+        Không có voucher nào có thể sử dụng với giỏ hàng hiện tại.
+    </div>
+}
+
+<div class="mt-4">
+    <h3>Test với cart total khác</h3>
+    <form method="get" class="row g-3">
+        <div class="col-auto">
+            <input type="number" name="cartTotal" class="form-control" placeholder="Cart Total" value="@cartTotal" step="1000" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Test</button>
+        </div>
+    </form>
+</div> 

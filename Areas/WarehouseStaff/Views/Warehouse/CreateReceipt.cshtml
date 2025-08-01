@@ -1,0 +1,207 @@
+@model PhoneStore.Models.InventoryReceiptCreateViewModel
+@{
+    ViewData["Title"] = "Tạo phiếu nhập kho";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus me-2"></i>Tạo phiếu nhập kho
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="CreateReceipt" method="post" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="PurchaseOrderId" class="form-label">Đơn hàng (PO)</label>
+                                    <select asp-for="PurchaseOrderId" class="form-select">
+                                        <option value="">-- Chọn đơn hàng --</option>
+                                        @if (Model.PurchaseOrders != null)
+                                        {
+                                            @foreach (var po in Model.PurchaseOrders)
+                                            {
+                                                <option value="@po.Value">@po.Text</option>
+                                            }
+                                        }
+                                    </select>
+                                    <span asp-validation-for="PurchaseOrderId" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Notes" class="form-label">Ghi chú</label>
+                                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Nhập ghi chú cho phiếu nhập kho"></textarea>
+                                    <span asp-validation-for="Notes" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tệp đính kèm</label>
+                                    <input type="file" name="Attachments" multiple class="form-control" accept=".pdf,.jpg,.jpeg,.png" />
+                                    <small class="form-text text-muted">Chọn các tệp PDF hoặc hình ảnh để đính kèm</small>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Hướng dẫn:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Chọn đơn hàng (PO) nếu có</li>
+                                        <li>Nhập thông tin sản phẩm và số lượng</li>
+                                        <li>Đính kèm tệp liên quan (nếu có)</li>
+                                        <li>Nhập ghi chú chi tiết</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-box me-2"></i>Chi tiết sản phẩm
+                                </h5>
+                                
+                                <div id="items-container">
+                                    <div class="item-row border rounded p-3 mb-3">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Sản phẩm</label>
+                                                <select name="ReceivedItems[0].ProductId" class="form-select product-select">
+                                                    <option value="">-- Chọn sản phẩm --</option>
+                                                    @if (ViewBag.Products != null)
+                                                    {
+                                                        @foreach (var product in (List<PhoneStore.Models.Product>)ViewBag.Products)
+                                                        {
+                                                            <option value="@product.Id" data-price="@product.Price">@product.Name - @product.Brand @product.Model</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Số lượng</label>
+                                                <input type="number" name="ReceivedItems[0].Quantity" class="form-control quantity-input" min="1" value="1" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Đơn giá</label>
+                                                <input type="number" name="unitPrices[0]" class="form-control unit-price-input" min="0" step="1000" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Thành tiền</label>
+                                                <input type="number" name="totalPrices[0]" class="form-control total-price-input" readonly />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Thao tác</label>
+                                                <button type="button" class="btn btn-danger btn-sm remove-item">
+                                                    <i class="fas fa-trash"></i> Xóa
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="button" id="add-item" class="btn btn-success">
+                                    <i class="fas fa-plus me-2"></i>Thêm sản phẩm
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    <a asp-action="Inventory" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i>Quay lại
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-2"></i>Tạo phiếu nhập kho
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let itemIndex = 1;
+
+            // Thêm sản phẩm mới
+            $('#add-item').click(function () {
+                const newItem = `
+                    <div class="item-row border rounded p-3 mb-3">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label">Sản phẩm</label>
+                                <select name="ReceivedItems[${itemIndex}].ProductId" class="form-select product-select">
+                                    <option value="">-- Chọn sản phẩm --</option>
+                                    @if (ViewBag.Products != null)
+                                    {
+                                        @foreach (var product in (List<PhoneStore.Models.Product>)ViewBag.Products)
+                                        {
+                                            <option value="@product.Id" data-price="@product.Price">@product.Name - @product.Brand @product.Model</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Số lượng</label>
+                                <input type="number" name="ReceivedItems[${itemIndex}].Quantity" class="form-control quantity-input" min="1" value="1" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Đơn giá</label>
+                                <input type="number" name="unitPrices[${itemIndex}]" class="form-control unit-price-input" min="0" step="1000" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Thành tiền</label>
+                                <input type="number" name="totalPrices[${itemIndex}]" class="form-control total-price-input" readonly />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Thao tác</label>
+                                <button type="button" class="btn btn-danger btn-sm remove-item">
+                                    <i class="fas fa-trash"></i> Xóa
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $('#items-container').append(newItem);
+                itemIndex++;
+            });
+
+            // Xóa sản phẩm
+            $(document).on('click', '.remove-item', function () {
+                $(this).closest('.item-row').remove();
+            });
+
+            // Tính toán thành tiền
+            $(document).on('change', '.product-select', function () {
+                const row = $(this).closest('.item-row');
+                const price = $(this).find(':selected').data('price') || 0;
+                row.find('.unit-price-input').val(price);
+                calculateTotal(row);
+            });
+
+            $(document).on('input', '.quantity-input, .unit-price-input', function () {
+                calculateTotal($(this).closest('.item-row'));
+            });
+
+            function calculateTotal(row) {
+                const quantity = parseInt(row.find('.quantity-input').val()) || 0;
+                const unitPrice = parseInt(row.find('.unit-price-input').val()) || 0;
+                const total = quantity * unitPrice;
+                row.find('.total-price-input').val(total);
+            }
+        });
+    </script>
+} 

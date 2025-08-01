@@ -1,0 +1,130 @@
+@model PhoneStore.ViewModels.OtpViewModel
+<style>
+    .otp-container {
+        max-width: 400px;
+        margin: 40px auto 0 auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.08), 0 1.5px 4px rgba(0,0,0,0.04);
+        padding: 32px 28px 24px 28px;
+        text-align: center;
+    }
+    .otp-icon {
+        font-size: 48px;
+        color: #007bff;
+        margin-bottom: 12px;
+    }
+    .otp-title {
+        font-size: 1.6rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .otp-desc {
+        color: #555;
+        margin-bottom: 18px;
+    }
+    #otp-timer {
+        font-weight: bold;
+        color: #d9534f;
+        margin-bottom: 18px;
+        font-size: 1.1rem;
+    }
+    .form-group label {
+        font-weight: 500;
+    }
+    .otp-input {
+        font-size: 1.2rem;
+        letter-spacing: 4px;
+        text-align: center;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        padding: 10px 0;
+        margin-bottom: 10px;
+        width: 100%;
+        transition: border-color 0.2s;
+    }
+    .otp-input:focus {
+        border-color: #007bff;
+        outline: none;
+    }
+    .btn-otp {
+        width: 100%;
+        padding: 10px;
+        font-size: 1.1rem;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #007bff 60%, #0056b3 100%);
+        color: #fff;
+        border: none;
+        font-weight: 600;
+        transition: background 0.2s;
+    }
+    .btn-otp:disabled {
+        background: #ccc;
+        color: #888;
+    }
+    @@media (max-width: 600px) {
+        .otp-container {
+            padding: 18px 6px 16px 6px;
+        }
+    }
+</style>
+@{
+    ViewData["Title"] = "Xác thực OTP";
+    var expiresAt = ViewBag.OtpExpiresAt as string;
+}
+<div class="otp-container">
+    <div class="otp-icon">
+        <i class="fas fa-shield-alt"></i>
+        <!-- Nếu chưa có fontawesome, dùng emoji: -->
+        <span style="font-size:48px;">🔒</span>
+    </div>
+    <div class="otp-title">Xác thực OTP</div>
+    <div class="otp-desc">
+        Mã xác thực OTP đã được gửi đến email:<br>
+        <b>@Model.Email</b>
+    </div>
+    <p id="otp-timer"></p>
+    <form asp-action="VerifyOtp" method="post" autocomplete="off">
+        <div class="form-group">
+            <label asp-for="OtpCode">Mã xác thực OTP</label>
+            <input asp-for="OtpCode" class="form-control otp-input" maxlength="6" autocomplete="off" />
+            <span asp-validation-for="OtpCode" class="text-danger"></span>
+        </div>
+        <input type="hidden" asp-for="Email" />
+        <button type="submit" class="btn btn-otp">Xác nhận</button>
+    </form>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger mt-2">
+            @foreach (var entry in ViewData.ModelState.Values)
+            {
+                foreach (var error in entry.Errors)
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            }
+        </div>
+    }
+</div>
+<script>
+    (function() {
+        var expiresAt = new Date('@expiresAt');
+        var timerElem = document.getElementById('otp-timer');
+        var btn = document.querySelector('.btn-otp');
+        function updateTimer() {
+            var now = new Date();
+            var diff = Math.floor((expiresAt - now) / 1000);
+            if (diff > 0) {
+                var min = Math.floor(diff / 60);
+                var sec = diff % 60;
+                timerElem.textContent = `Mã OTP sẽ hết hạn sau: ${min}:${sec.toString().padStart(2, '0')}`;
+                btn.disabled = false;
+            } else {
+                timerElem.textContent = 'Mã OTP đã hết hạn. Vui lòng đăng nhập lại.';
+                btn.disabled = true;
+            }
+        }
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    })();
+</script> 

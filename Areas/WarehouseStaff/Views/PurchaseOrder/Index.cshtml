@@ -1,0 +1,73 @@
+@model IEnumerable<PhoneStore.Models.PurchaseOrder>
+@{
+    ViewData["Title"] = "Phiếu nhập hàng chờ xử lý";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Phiếu nhập hàng chờ xử lý</h2>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã phiếu</th>
+                    <th>Ngày lập</th>
+                    <th>Người lập</th>
+                    <th>Sản phẩm</th>
+                    <th>Số lượng</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Tác vụ</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-success">Không có phiếu nhập hàng nào chờ xử lý.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var order in Model)
+                    {
+                        <tr>
+                            <td>@order.OrderCode</td>
+                            <td>@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@order.CreatedBy</td>
+                            <td>
+                                <ul class="mb-0">
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <li>@item.Product?.Name (SL: @item.QuantityOrdered)</li>
+                                    }
+                                </ul>
+                            </td>
+                            <td>@order.Items.Sum(i => i.QuantityOrdered)</td>
+                            <td>@order.TotalAmount.ToString("N0") ₫</td>
+                            <td><span class="badge bg-warning">@order.Status</span></td>
+                            <td>
+                                <form asp-area="WarehouseStaff" asp-controller="PurchaseOrder" asp-action="ConfirmReceipt" method="post" style="display:inline">
+                                    <input type="hidden" name="id" value="@order.Id" />
+                                    <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Xác nhận đã nhập kho cho phiếu này?')">
+                                        <i class="fas fa-check"></i> Xác nhận nhập kho
+                                    </button>
+                                </form>
+                                <a asp-area="WarehouseStaff" asp-controller="PurchaseOrder" asp-action="Details" asp-route-id="@order.Id" class="btn btn-info btn-sm ms-1">
+                                    <i class="fas fa-eye"></i> Xem chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div> 

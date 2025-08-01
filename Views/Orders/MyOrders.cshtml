@@ -1,0 +1,343 @@
+@model IEnumerable<PhoneStore.Models.Order>
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-shopping-bag me-2"></i>Đơn hàng của tôi
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["CancelSuccess"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["CancelSuccess"]</div>
+                    }
+                    @if (TempData["CancelError"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["CancelError"]</div>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Bạn chưa có đơn hàng nào</h5>
+                            <p class="text-muted">Hãy bắt đầu mua sắm ngay hôm nay!</p>
+                            <a href="@Url.Action("Index", "Products")" class="btn btn-primary">
+                                <i class="fas fa-shopping-cart me-1"></i>Mua sắm ngay
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã đơn hàng</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Sản phẩm</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Trạng thái</th>
+                                        <th>Lý do hủy</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>#@order.Id</strong>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>@order.OrderDate.ToString("dd/MM/yyyy")</strong>
+                                                    <br>
+                                                    <small class="text-muted">@order.OrderDate.ToString("HH:mm")</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @if (order.OrderItems != null && order.OrderItems.Any())
+                                                {
+                                                    <div>
+                                                        @foreach (var item in order.OrderItems.Take(2))
+                                                        {
+                                                            <div class="mb-1">
+                                                                <small>
+                                                                    <strong>@item.Product?.Name</strong> x @item.Quantity
+                                                                </small>
+                                                            </div>
+                                                        }
+                                                        @if (order.OrderItems.Count() > 2)
+                                                        {
+                                                            <small class="text-muted">+@(order.OrderItems.Count() - 2) sản phẩm khác</small>
+                                                        }
+                                                    </div>
+                                                }
+                                            </td>
+                                            <td>
+                                                <strong class="text-success">@order.TotalAmount.ToString("N0") ₫</strong>
+                                            </td>
+                                            <td>
+                                                @switch (order.Status)
+                                                {
+                                                    case "Pending":
+                                                        <span class="badge bg-warning">Chờ xử lý</span>
+                                                        break;
+                                                    case "Processing":
+                                                        <span class="badge bg-info">Đang xử lý</span>
+                                                        break;
+                                                    case "Confirmed":
+                                                        <span class="badge bg-primary">Đã xác nhận</span>
+                                                        break;
+                                                    case "Shipped":
+                                                        <span class="badge bg-primary">Đã gửi</span>
+                                                        break;
+                                                    case "Delivered":
+                                                        <span class="badge bg-success">Đã giao</span>
+                                                        break;
+                                                    case "Cancelled":
+                                                        <span class="badge bg-danger">Đã hủy</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge bg-secondary">@order.Status</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (order.Status == "Cancelled" && !string.IsNullOrEmpty(order.Notes) && order.Notes.Contains("Lý do hủy:"))
+                                                {
+                                                    var cancelReason = order.Notes.Split("Lý do hủy:").Last().Trim();
+                                                    <small class="text-danger">
+                                                        <i class="fas fa-exclamation-triangle me-1"></i>@cancelReason
+                                                    </small>
+                                                }
+                                                else
+                                                {
+                                                    <small class="text-muted">-</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("Details", "Orders", new { id = order.Id })" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye me-1"></i>Chi tiết
+                                                </a>
+                                                <a href="@Url.Action("Reorder", "Orders", new { id = order.Id })" class="btn btn-sm btn-warning ms-1">
+                                                    <i class="fas fa-redo me-1"></i>Mua lại
+                                                </a>
+                                                @if (order.Status != "Cancelled" && order.Status != "Delivered")
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-outline-danger ms-1" 
+                                                            onclick="showCancelModal(@order.Id)">
+                                                        <i class="fas fa-times me-1"></i>Hủy đơn
+                                                    </button>
+                                                }
+                                                @if (order.Status == "Delivered")
+                                                {
+                                                    <form asp-action="ConfirmReceived" asp-controller="Orders" asp-route-id="@order.Id" method="post" style="display:inline;">
+                                                        <button type="submit" class="btn btn-sm btn-success ms-1">
+                                                            <i class="fas fa-check me-1"></i>Đã nhận hàng & Đánh giá
+                                                        </button>
+                                                    </form>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Hủy đơn hàng -->
+<div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-labelledby="cancelOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelOrderModalLabel">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>Hủy đơn hàng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="cancelOrderForm" asp-action="Cancel" asp-controller="Orders" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="orderIdToCancel" name="id" />
+                    <input type="hidden" id="cancelReason" name="cancelReason" />
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Lưu ý:</strong> Việc hủy đơn hàng không thể hoàn tác. Vui lòng xác nhận lý do hủy đơn.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Chọn lý do hủy đơn:</label>
+                        <div class="cancel-reasons">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="reasonOption" id="reason1" value="Thay đổi địa chỉ giao hàng">
+                                <label class="form-check-label" for="reason1">
+                                    <i class="fas fa-map-marker-alt text-primary me-1"></i>Thay đổi địa chỉ giao hàng
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="reasonOption" id="reason2" value="Chọn sản phẩm khác">
+                                <label class="form-check-label" for="reason2">
+                                    <i class="fas fa-shopping-cart text-success me-1"></i>Chọn sản phẩm khác
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="reasonOption" id="reason3" value="Thay đổi phương thức thanh toán">
+                                <label class="form-check-label" for="reason3">
+                                    <i class="fas fa-credit-card text-info me-1"></i>Thay đổi phương thức thanh toán
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="reasonOption" id="reason4" value="Đặt nhầm sản phẩm">
+                                <label class="form-check-label" for="reason4">
+                                    <i class="fas fa-exclamation-triangle text-warning me-1"></i>Đặt nhầm sản phẩm
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="reasonOption" id="reason5" value="Thay đổi ý định mua hàng">
+                                <label class="form-check-label" for="reason5">
+                                    <i class="fas fa-heart text-danger me-1"></i>Thay đổi ý định mua hàng
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="reasonOption" id="reason6" value="Lý do khác">
+                                <label class="form-check-label" for="reason6">
+                                    <i class="fas fa-ellipsis-h text-secondary me-1"></i>Lý do khác
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3" id="otherReasonDiv" style="display: none;">
+                        <label for="otherReason" class="form-label">Mô tả lý do khác:</label>
+                        <textarea class="form-control" id="otherReason" rows="3" placeholder="Vui lòng mô tả lý do hủy đơn..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Hủy bỏ
+                    </button>
+                    <button type="submit" class="btn btn-danger" id="confirmCancelBtn" disabled>
+                        <i class="fas fa-check me-1"></i>Xác nhận hủy đơn
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 15px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.cancel-reasons .form-check-label {
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.cancel-reasons .form-check-label:hover {
+    background-color: #f8f9fa;
+}
+
+.cancel-reasons .form-check-input:checked + .form-check-label {
+    background-color: #e3f2fd;
+    border-left: 3px solid #2196f3;
+}
+</style>
+
+<script>
+function showCancelModal(orderId) {
+    document.getElementById('orderIdToCancel').value = orderId;
+    document.getElementById('cancelReason').value = '';
+    document.getElementById('otherReason').value = '';
+    document.getElementById('otherReasonDiv').style.display = 'none';
+    document.getElementById('confirmCancelBtn').disabled = true;
+    
+    // Reset radio buttons
+    document.querySelectorAll('input[name="reasonOption"]').forEach(radio => {
+        radio.checked = false;
+    });
+    
+    // Show modal
+    var modal = new bootstrap.Modal(document.getElementById('cancelOrderModal'));
+    modal.show();
+}
+
+// Handle radio button changes
+document.addEventListener('DOMContentLoaded', function() {
+    const reasonRadios = document.querySelectorAll('input[name="reasonOption"]');
+    const otherReasonDiv = document.getElementById('otherReasonDiv');
+    const otherReasonTextarea = document.getElementById('otherReason');
+    const confirmBtn = document.getElementById('confirmCancelBtn');
+    const cancelReasonInput = document.getElementById('cancelReason');
+    
+    reasonRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'Lý do khác') {
+                otherReasonDiv.style.display = 'block';
+                confirmBtn.disabled = true;
+            } else {
+                otherReasonDiv.style.display = 'none';
+                otherReasonTextarea.value = '';
+                cancelReasonInput.value = this.value;
+                confirmBtn.disabled = false;
+            }
+        });
+    });
+    
+    // Handle other reason textarea
+    otherReasonTextarea.addEventListener('input', function() {
+        if (this.value.trim() !== '') {
+            cancelReasonInput.value = 'Lý do khác: ' + this.value.trim();
+            confirmBtn.disabled = false;
+        } else {
+            confirmBtn.disabled = true;
+        }
+    });
+    
+    // Form submission
+    document.getElementById('cancelOrderForm').addEventListener('submit', function(e) {
+        const selectedReason = document.querySelector('input[name="reasonOption"]:checked');
+        if (!selectedReason) {
+            e.preventDefault();
+            alert('Vui lòng chọn lý do hủy đơn!');
+            return;
+        }
+        
+        if (selectedReason.value === 'Lý do khác' && otherReasonTextarea.value.trim() === '') {
+            e.preventDefault();
+            alert('Vui lòng mô tả lý do hủy đơn!');
+            return;
+        }
+    });
+});
+</script> 

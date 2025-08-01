@@ -1,0 +1,175 @@
+@model IEnumerable<PhoneStore.Models.InventoryReceipt>
+@{
+    ViewData["Title"] = "Lịch sử phiếu nhập kho";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Lịch sử phiếu nhập kho
+                    </h4>
+                    <div>
+                        <a asp-action="Inventory" class="btn btn-primary">
+                            <i class="fas fa-clipboard-list me-2"></i>Quản lý kho
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (!Model.Any())
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Chưa có lịch sử phiếu nhập kho</h5>
+                            <p class="text-muted">Bắt đầu tạo phiếu nhập kho đầu tiên</p>
+                            <a asp-action="CreateReceipt" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Tạo phiếu nhập kho
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Mã phiếu</th>
+                                        <th>Ngày nhập</th>
+                                        <th>Đơn hàng</th>
+                                        <th>Số sản phẩm</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Người tạo</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong class="text-primary">@item.ReceiptCode</strong>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-calendar me-1"></i>
+                                                @item.ReceiptDate.ToString("dd/MM/yyyy HH:mm")
+                                            </td>
+                                            <td>
+                                                @if (item.PurchaseOrder != null)
+                                                {
+                                                    <span class="badge bg-info">PO#@item.PurchaseOrder.Id</span>
+                                                    <br>
+                                                    <small class="text-muted">@item.PurchaseOrder.Supplier</small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Không có PO</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-primary">@item.Items?.Count()</span>
+                                            </td>
+                                            <td>
+                                                <strong class="text-success">@item.TotalAmount.ToString("N0") ₫</strong>
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-user me-1"></i>
+                                                @item.CreatedBy
+                                            </td>
+                                            <td>
+                                                @if (item.Status == "Completed")
+                                                {
+                                                    <span class="badge bg-success">
+                                                        <i class="fas fa-check me-1"></i>Hoàn thành
+                                                    </span>
+                                                }
+                                                else if (item.Status == "Pending")
+                                                {
+                                                    <span class="badge bg-warning">
+                                                        <i class="fas fa-clock me-1"></i>Chờ xử lý
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">@item.Status</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a asp-action="ReceiptDetails" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-eye"></i> Chi tiết
+                                                    </a>
+                                                    <a asp-action="EditReceipt" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">
+                                                        <i class="fas fa-edit"></i> Sửa
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Thống kê -->
+                        <div class="row mt-4">
+                            <div class="col-md-3">
+                                <div class="card bg-primary text-white">
+                                    <div class="card-body text-center">
+                                        <h5>@Model.Count()</h5>
+                                        <p class="mb-0">Tổng phiếu</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <h5>@Model.Count(r => r.Status == "Completed")</h5>
+                                        <p class="mb-0">Đã hoàn thành</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-warning text-dark">
+                                    <div class="card-body text-center">
+                                        <h5>@Model.Count(r => r.Status == "Pending")</h5>
+                                        <p class="mb-0">Chờ xử lý</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-info text-white">
+                                    <div class="card-body text-center">
+                                        <h5>@Model.Sum(r => r.TotalAmount).ToString("N0") ₫</h5>
+                                        <p class="mb-0">Tổng giá trị</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 15px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.btn-group .btn {
+    margin-right: 2px;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+</style> 

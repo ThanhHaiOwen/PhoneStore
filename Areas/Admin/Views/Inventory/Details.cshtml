@@ -1,0 +1,70 @@
+@model PhoneStore.Models.InventoryReceipt
+@{
+    ViewData["Title"] = "Chi tiết phiếu nhập kho";
+}
+
+<h2 class="mb-4">Chi tiết phiếu nhập kho</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Mã phiếu nhập kho</dt>
+            <dd class="col-sm-9">@Model.ReceiptCode</dd>
+
+            <dt class="col-sm-3">Ngày nhập kho</dt>
+            <dd class="col-sm-9">@Model.ReceiptDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-3">Đơn đặt hàng (PO)</dt>
+            <dd class="col-sm-9">@Model.PurchaseOrder?.OrderCode (@Model.PurchaseOrderId)</dd>
+
+            <dt class="col-sm-3">Người tạo</dt>
+            <dd class="col-sm-9">@Model.CreatedBy</dd>
+
+            <dt class="col-sm-3">Ngày tạo phiếu</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+        </dl>
+    </div>
+</div>
+
+<h5>Sản phẩm nhập kho</h5>
+<table class="table table-bordered align-middle mb-4">
+    <thead>
+        <tr>
+            <th>Tên sản phẩm</th>
+            <th>Số lượng nhập</th>
+            <th>Đơn giá nhập</th>
+            <th>Thành tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td>@item.Product?.Name</td>
+            <td>@item.Quantity</td>
+            <td>@item.UnitCost.ToString("N0")</td>
+            <td>@item.Total.ToString("N0")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<h5>File đính kèm</h5>
+@if (Model.Attachments != null && Model.Attachments.Any())
+{
+    <ul class="list-group mb-4">
+    @foreach (var file in Model.Attachments)
+    {
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+            @file.FileName
+            <a asp-action="DownloadAttachment" asp-route-id="@file.Id" class="btn btn-sm btn-outline-primary">Tải về</a>
+        </li>
+    }
+    </ul>
+}
+else
+{
+    <div class="alert alert-info">Không có file đính kèm.</div>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a> 

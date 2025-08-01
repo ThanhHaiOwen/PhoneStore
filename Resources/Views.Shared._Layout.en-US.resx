@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Hotline" xml:space="preserve">
+    <value>Hotline: 1900-1234</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email: info@phonestore.com</value>
+  </data>
+  <data name="FreeShipping" xml:space="preserve">
+    <value>Free shipping for orders from 500k</value>
+  </data>
+  <data name="PhoneStore" xml:space="preserve">
+    <value>PhoneStore</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Search products...</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="MyVouchers" xml:space="preserve">
+    <value>My Vouchers</value>
+  </data>
+  <data name="PhoneStoreDescription" xml:space="preserve">
+    <value>Leading mobile phone store with quality products and excellent service</value>
+  </data>
+  <data name="Products" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="ApplePhones" xml:space="preserve">
+    <value>Apple Phones</value>
+  </data>
+  <data name="SamsungPhones" xml:space="preserve">
+    <value>Samsung Phones</value>
+  </data>
+  <data name="XiaomiPhones" xml:space="preserve">
+    <value>Xiaomi Phones</value>
+  </data>
+  <data name="Tablets" xml:space="preserve">
+    <value>Tablets</value>
+  </data>
+  <data name="Accessories" xml:space="preserve">
+    <value>Accessories</value>
+  </data>
+  <data name="Support" xml:space="preserve">
+    <value>Support</value>
+  </data>
+  <data name="WarrantyPolicy" xml:space="preserve">
+    <value>Warranty Policy</value>
+  </data>
+  <data name="PurchaseGuide" xml:space="preserve">
+    <value>Purchase Guide</value>
+  </data>
+  <data name="ReturnPolicy" xml:space="preserve">
+    <value>Return Policy</value>
+  </data>
+  <data name="FAQ" xml:space="preserve">
+    <value>FAQ</value>
+  </data>
+  <data name="ContactInfo" xml:space="preserve">
+    <value>Contact Information</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>123 ABC Street, District 1, Ho Chi Minh City</value>
+  </data>
+  <data name="WorkingHours" xml:space="preserve">
+    <value>8:00 - 22:00 (Mon-Sun)</value>
+  </data>
+  <data name="Copyright" xml:space="preserve">
+    <value>© 2024 PhoneStore. All rights reserved.</value>
+  </data>
+  <data name="PaymentMethods" xml:space="preserve">
+    <value>Payment Methods</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="AdminDashboard" xml:space="preserve">
+    <value>Admin Dashboard</value>
+  </data>
+  <data name="AccountInfo" xml:space="preserve">
+    <value>Account Information</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Change Password</value>
+  </data>
+  <data name="MyOrders" xml:space="preserve">
+    <value>My Orders</value>
+  </data>
+  <data name="FavoriteProducts" xml:space="preserve">
+    <value>Favorite Products</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+</root> 

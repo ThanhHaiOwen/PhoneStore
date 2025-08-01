@@ -1,0 +1,207 @@
+@model PhoneStore.Models.InventoryReceipt
+@{
+    ViewData["Title"] = "Chi tiết phiếu nhập kho";
+}
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-clipboard-list me-2"></i>Chi tiết phiếu nhập kho
+                    </h4>
+                    <div>
+                        <a asp-action="EditReceipt" asp-route-id="@Model.Id" class="btn btn-warning">
+                            <i class="fas fa-edit me-2"></i>Sửa phiếu
+                        </a>
+                        <a asp-action="Inventory" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Quay lại
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Thông tin phiếu
+                            </h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Mã phiếu:</strong></td>
+                                    <td><span class="badge bg-primary">@Model.ReceiptCode</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ngày nhập:</strong></td>
+                                    <td>@Model.ReceiptDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Người tạo:</strong></td>
+                                    <td>@Model.CreatedBy</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Trạng thái:</strong></td>
+                                    <td>
+                                        @if (Model.Status == "Completed")
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check me-1"></i>Hoàn thành
+                                            </span>
+                                        }
+                                        else if (Model.Status == "Pending")
+                                        {
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-clock me-1"></i>Chờ xử lý
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@Model.Status</span>
+                                        }
+                                    </td>
+                                </tr>
+                                @if (Model.PurchaseOrder != null)
+                                {
+                                    <tr>
+                                        <td><strong>Đơn hàng:</strong></td>
+                                        <td>
+                                            <span class="badge bg-info">PO#@Model.PurchaseOrder.Id</span>
+                                            <br>
+                                            <small class="text-muted">@Model.PurchaseOrder.Supplier</small>
+                                        </td>
+                                    </tr>
+                                }
+                                @if (!string.IsNullOrEmpty(Model.Notes))
+                                {
+                                    <tr>
+                                        <td><strong>Ghi chú:</strong></td>
+                                        <td>@Model.Notes</td>
+                                    </tr>
+                                }
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="mb-3">
+                                <i class="fas fa-calculator me-2"></i>Tổng kết
+                            </h5>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <h6 class="text-muted">Tổng tiền</h6>
+                                            <h3 class="text-success">@Model.TotalAmount.ToString("N0") ₫</h3>
+                                        </div>
+                                        <div class="col-6">
+                                            <h6 class="text-muted">Số sản phẩm</h6>
+                                            <h3 class="text-primary">@Model.Items?.Count()</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Chi tiết sản phẩm -->
+                    <h5 class="mb-3">
+                        <i class="fas fa-box me-2"></i>Chi tiết sản phẩm
+                    </h5>
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Sản phẩm</th>
+                                        <th>Số lượng</th>
+                                        <th>Đơn giá</th>
+                                        <th>Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <tr>
+                                            <td>@(Model.Items.ToList().IndexOf(item) + 1)</td>
+                                            <td>
+                                                <strong>@item.Product?.Name</strong>
+                                                <br>
+                                                <small class="text-muted">@item.Product?.Brand @item.Product?.Model</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">@item.Quantity</span>
+                                            </td>
+                                            <td>
+                                                <strong>@item.UnitCost.ToString("N0") ₫</strong>
+                                            </td>
+                                            <td>
+                                                <strong class="text-success">@item.Total.ToString("N0") ₫</strong>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Không có sản phẩm nào trong phiếu nhập kho này.
+                        </div>
+                    }
+
+                    <!-- Tệp đính kèm -->
+                    @if (Model.Attachments != null && Model.Attachments.Any())
+                    {
+                        <hr />
+                        <h5 class="mb-3">
+                            <i class="fas fa-paperclip me-2"></i>Tệp đính kèm
+                        </h5>
+                        <div class="row">
+                            @foreach (var attachment in Model.Attachments)
+                            {
+                                <div class="col-md-4 mb-3">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            @if (attachment.FileName.ToLower().EndsWith(".pdf"))
+                                            {
+                                                <i class="fas fa-file-pdf fa-3x text-danger mb-2"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="fas fa-file-image fa-3x text-primary mb-2"></i>
+                                            }
+                                            <h6 class="card-title">@attachment.FileName</h6>
+                                            <a asp-action="DownloadAttachment" asp-route-id="@attachment.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-download me-1"></i>Tải xuống
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 15px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+</style> 

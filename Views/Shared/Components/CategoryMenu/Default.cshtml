@@ -1,0 +1,83 @@
+@model IEnumerable<PhoneStore.Models.Category>
+@{
+    var localizer = ViewBag.Localizer;
+    
+    string GetLocalizedCategoryName(string categoryName)
+    {
+        return categoryName switch
+        {
+            "Điện thoại" => localizer?["Phones"] ?? "Điện thoại",
+            "Máy tính bảng" => localizer?["Tablets"] ?? "Máy tính bảng", 
+            "Phụ kiện" => localizer?["Accessories"] ?? "Phụ kiện",
+            "Thiết bị đeo" => localizer?["Wearables"] ?? "Thiết bị đeo",
+            _ => categoryName
+        };
+    }
+}
+
+@foreach (var category in Model)
+{
+    if (category.Subcategories != null && category.Subcategories.Any())
+    {
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="category-@category.Id" role="button" data-bs-toggle="dropdown">
+                @if (category.Name == "Điện thoại")
+                {
+                    <i class="fas fa-mobile-alt me-1"></i>
+                }
+                else if (category.Name == "Máy tính bảng")
+                {
+                    <i class="fas fa-tablet-alt me-1"></i>
+                }
+                else if (category.Name == "Phụ kiện")
+                {
+                    <i class="fas fa-headphones me-1"></i>
+                }
+                else
+                {
+                    <i class="fas fa-tags me-1"></i>
+                }
+                @GetLocalizedCategoryName(category.Name)
+            </a>
+            <ul class="dropdown-menu">
+                <li>
+                    <a class="dropdown-item fw-bold text-primary" asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id">
+                        <i class="fas fa-list me-1"></i> @(localizer?["ViewAll"] ?? "Xem tất cả") @GetLocalizedCategoryName(category.Name)
+                    </a>
+                </li>
+                @foreach (var subcategory in category.Subcategories.OrderBy(s => s.Name))
+                {
+                    <li>
+                        <a class="dropdown-item" asp-controller="Subcategory" asp-action="Products" asp-route-id="@subcategory.Id">
+                            @subcategory.Name
+                        </a>
+                    </li>
+                }
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id">
+                @if (category.Name == "Điện thoại")
+                {
+                    <i class="fas fa-mobile-alt me-1"></i>
+                }
+                else if (category.Name == "Máy tính bảng")
+                {
+                    <i class="fas fa-tablet-alt me-1"></i>
+                }
+                else if (category.Name == "Phụ kiện")
+                {
+                    <i class="fas fa-headphones me-1"></i>
+                }
+                else
+                {
+                    <i class="fas fa-tags me-1"></i>
+                }
+                @GetLocalizedCategoryName(category.Name)
+            </a>
+        </li>
+    }
+} 

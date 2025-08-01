@@ -1,0 +1,358 @@
+@model IEnumerable<PhoneStore.Models.Product>
+@{
+    ViewData["Title"] = "Máy tính bảng - PhoneStore";
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Máy tính bảng</li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="mb-3">
+                <i class="fas fa-tablet-alt me-2 text-primary"></i>Máy tính bảng
+            </h1>
+            <p class="text-muted">Khám phá bộ sưu tập máy tính bảng chất lượng cao từ các thương hiệu hàng đầu</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3 col-md-3">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-filter me-2"></i>Bộ lọc</h6>
+                </div>
+                <div class="card-body">
+                    <form method="get" id="filterForm">
+                        <!-- Category Filter -->
+                        <div class="mb-4">
+                            <h6>Danh mục</h6>
+                            <div class="list-group list-group-flush">
+                                <a href="@Url.Action("Index", "Tablets")" class="list-group-item list-group-item-action @(ViewData["CurrentCategory"] == null ? "active" : "")">
+                                    Tất cả máy tính bảng
+                                </a>
+                                @if (ViewBag.Categories != null)
+                                {
+                                    foreach (var category in ViewBag.Categories)
+                                    {
+                                        <a href="@Url.Action("Index", "Tablets", new { categoryId = category.Id })" 
+                                           class="list-group-item list-group-item-action @(ViewData["CurrentCategory"]?.ToString() == category.Id.ToString() ? "active" : "")">
+                                            @category.Name
+                                        </a>
+                                    }
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Price Range Filter -->
+                        <div class="mb-4">
+                            <h6>Khoảng giá</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="priceRange" id="price1" value="0-10000000" onchange="this.form.submit()" @(Context.Request.Query["priceRange"]=="0-10000000" ? "checked" : "")>
+                                <label class="form-check-label" for="price1">
+                                    Dưới 10 triệu
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="priceRange" id="price2" value="10000000-20000000" onchange="this.form.submit()" @(Context.Request.Query["priceRange"]=="10000000-20000000" ? "checked" : "")>
+                                <label class="form-check-label" for="price2">
+                                    10 - 20 triệu
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="priceRange" id="price3" value="20000000-30000000" onchange="this.form.submit()" @(Context.Request.Query["priceRange"]=="20000000-30000000" ? "checked" : "")>
+                                <label class="form-check-label" for="price3">
+                                    20 - 30 triệu
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="priceRange" id="price4" value="30000000-999999999" onchange="this.form.submit()" @(Context.Request.Query["priceRange"]=="30000000-999999999" ? "checked" : "")>
+                                <label class="form-check-label" for="price4">
+                                    Trên 30 triệu
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Brand Filter -->
+                        <div class="mb-4">
+                            <h6>Thương hiệu</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="brands" value="Apple" id="brandApple" onchange="this.form.submit()" @(Context.Request.Query["brands"].Contains("Apple") ? "checked" : "")>
+                                <label class="form-check-label" for="brandApple">Apple</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="brands" value="Samsung" id="brandSamsung" onchange="this.form.submit()" @(Context.Request.Query["brands"].Contains("Samsung") ? "checked" : "")>
+                                <label class="form-check-label" for="brandSamsung">Samsung</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="brands" value="Xiaomi" id="brandXiaomi" onchange="this.form.submit()" @(Context.Request.Query["brands"].Contains("Xiaomi") ? "checked" : "")>
+                                <label class="form-check-label" for="brandXiaomi">Xiaomi</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="brands" value="OPPO" id="brandOppo" onchange="this.form.submit()" @(Context.Request.Query["brands"].Contains("OPPO") ? "checked" : "")>
+                                <label class="form-check-label" for="brandOppo">OPPO</label>
+                            </div>
+                        </div>
+
+                        <!-- Color Filter -->
+                        <div class="mb-4">
+                            <h6>Màu sắc</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="colors" value="Đen" id="colorBlack" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Đen") ? "checked" : "")>
+                                <label class="form-check-label" for="colorBlack">
+                                    <span class="badge bg-dark me-1">●</span>Đen
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="colors" value="Trắng" id="colorWhite" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Trắng") ? "checked" : "")>
+                                <label class="form-check-label" for="colorWhite">
+                                    <span class="badge bg-light text-dark me-1">●</span>Trắng
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="colors" value="Xanh" id="colorBlue" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Xanh") ? "checked" : "")>
+                                <label class="form-check-label" for="colorBlue">
+                                    <span class="badge bg-primary me-1">●</span>Xanh
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="colors" value="Đỏ" id="colorRed" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Đỏ") ? "checked" : "")>
+                                <label class="form-check-label" for="colorRed">
+                                    <span class="badge bg-danger me-1">●</span>Đỏ
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="colors" value="Vàng" id="colorYellow" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Vàng") ? "checked" : "")>
+                                <label class="form-check-label" for="colorYellow">
+                                    <span class="badge bg-warning me-1">●</span>Vàng
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="colors" value="Tím" id="colorPurple" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Tím") ? "checked" : "")>
+                                <label class="form-check-label" for="colorPurple">
+                                    <span class="badge bg-secondary me-1">●</span>Tím
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Rating Filter -->
+                        <div class="mb-4">
+                            <h6>Đánh giá</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="rating" id="rating5" value="5" onchange="this.form.submit()" @(Context.Request.Query["rating"]=="5" ? "checked" : "")>
+                                <label class="form-check-label" for="rating5">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <span class="ms-1">5 sao trở lên</span>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="rating" id="rating4" value="4" onchange="this.form.submit()" @(Context.Request.Query["rating"]=="4" ? "checked" : "")>
+                                <label class="form-check-label" for="rating4">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="far fa-star text-warning"></i>
+                                    <span class="ms-1">4 sao trở lên</span>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="rating" id="rating3" value="3" onchange="this.form.submit()" @(Context.Request.Query["rating"]=="3" ? "checked" : "")>
+                                <label class="form-check-label" for="rating3">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="far fa-star text-warning"></i>
+                                    <i class="far fa-star text-warning"></i>
+                                    <span class="ms-1">3 sao trở lên</span>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="rating" id="rating2" value="2" onchange="this.form.submit()" @(Context.Request.Query["rating"]=="2" ? "checked" : "")>
+                                <label class="form-check-label" for="rating2">
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="fas fa-star text-warning"></i>
+                                    <i class="far fa-star text-warning"></i>
+                                    <i class="far fa-star text-warning"></i>
+                                    <i class="far fa-star text-warning"></i>
+                                    <span class="ms-1">2 sao trở lên</span>
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <!-- Search and Sort Bar -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <form method="get" class="d-flex">
+                        <input type="text" name="searchString" class="form-control me-2" 
+                               placeholder="Tìm kiếm máy tính bảng..." value="@ViewData["CurrentFilter"]">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-sort me-1"></i>Sắp xếp
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="@Url.Action("Index", "Tablets", new { sortOrder = "", searchString = ViewData["CurrentFilter"], categoryId = ViewData["CurrentCategory"] })">
+                                <i class="fas fa-sort-alpha-down me-2"></i>Tên A-Z
+                            </a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Index", "Tablets", new { sortOrder = "name_desc", searchString = ViewData["CurrentFilter"], categoryId = ViewData["CurrentCategory"] })">
+                                <i class="fas fa-sort-alpha-up me-2"></i>Tên Z-A
+                            </a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Index", "Tablets", new { sortOrder = "Price", searchString = ViewData["CurrentFilter"], categoryId = ViewData["CurrentCategory"] })">
+                                <i class="fas fa-sort-numeric-down me-2"></i>Giá tăng dần
+                            </a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Index", "Tablets", new { sortOrder = "price_desc", searchString = ViewData["CurrentFilter"], categoryId = ViewData["CurrentCategory"] })">
+                                <i class="fas fa-sort-numeric-up me-2"></i>Giá giảm dần
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products -->
+            @if (Model.Any())
+            {
+                <div class="row">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4">
+                            <div class="card product-card h-100">
+                                <div class="position-relative">
+                                    <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "https://via.placeholder.com/300x300/cccccc/666666?text=No+Image" : product.ImageUrl)" 
+                                         class="card-img-top product-img" alt="@product.Name">
+                                    @if (product.IsFeatured)
+                                    {
+                                        <span class="position-absolute top-0 start-0 badge bg-danger m-2">Nổi bật</span>
+                                    }
+                                    @if (product.StockQuantity <= 0)
+                                    {
+                                        <span class="position-absolute top-0 end-0 badge bg-secondary m-2">Hết hàng</span>
+                                    }
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">@product.Name</h5>
+                                    <p class="card-text text-muted">@product.Brand</p>
+                                    <div class="specs mb-3">
+                                        <small class="text-muted">
+                                            <i class="fas fa-memory me-1"></i>@product.RAM | 
+                                            <i class="fas fa-hdd me-1"></i>@product.Storage
+                                        </small>
+                                    </div>
+                                    <div class="price mb-3">
+                                        <span class="h5 text-danger fw-bold">@product.Price.ToString("N0") ₫</span>
+                                    </div>
+                                    <div class="mt-auto">
+                                        <div class="d-grid gap-2">
+                                            <a href="@Url.Action("Details", "Tablets", new { id = product.Id })" class="btn btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i>Chi tiết
+                                            </a>
+                                            @if (product.StockQuantity > 0)
+                                            {
+                                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
+                                                    <input type="hidden" name="productId" value="@product.Id" />
+                                                    <button type="submit" class="btn btn-primary w-100">
+                                                        <i class="fas fa-shopping-cart me-1"></i>Thêm vào giỏ
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-secondary w-100" disabled>
+                                                    <i class="fas fa-times me-1"></i>Hết hàng
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-tablet-alt fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">Không tìm thấy máy tính bảng</h4>
+                    <p class="text-muted">Hãy thử tìm kiếm với từ khóa khác hoặc chọn danh mục khác</p>
+                    <a href="@Url.Action("Index", "Tablets")" class="btn btn-primary">
+                        <i class="fas fa-home me-1"></i>Về trang máy tính bảng
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+.product-card {
+    transition: transform 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+}
+
+.list-group-item.active {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.form-check-input:checked {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+</style>
+
+<script>
+// Update cart count when adding to cart
+document.addEventListener('DOMContentLoaded', function() {
+    const addToCartForms = document.querySelectorAll('form[asp-controller="Cart"]');
+    addToCartForms.forEach(function(form) {
+        form.addEventListener('submit', function() {
+            // Update cart count after form submission
+            setTimeout(function() {
+                fetch('/Cart/GetCartCount')
+                    .then(response => response.json())
+                    .then(data => {
+                        // Update the cart badge by refreshing the ViewComponent
+                        const cartBadge = document.querySelector('.position-absolute.badge');
+                        if (cartBadge) {
+                            if (data.count > 0) {
+                                cartBadge.textContent = data.count;
+                                cartBadge.style.display = 'inline';
+                            } else {
+                                cartBadge.style.display = 'none';
+                            }
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+            }, 1000);
+        });
+    });
+});
+</script> 

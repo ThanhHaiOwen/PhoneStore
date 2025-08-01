@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Phones" xml:space="preserve">
+    <value>Điện thoại</value>
+  </data>
+  <data name="Tablets" xml:space="preserve">
+    <value>Máy tính bảng</value>
+  </data>
+  <data name="Accessories" xml:space="preserve">
+    <value>Phụ kiện</value>
+  </data>
+  <data name="Wearables" xml:space="preserve">
+    <value>Thiết bị đeo</value>
+  </data>
+</root> 

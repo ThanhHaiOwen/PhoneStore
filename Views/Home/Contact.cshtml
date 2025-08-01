@@ -1,0 +1,162 @@
+ @inject IViewLocalizer Localizer
+@{
+    ViewData["Title"] = Localizer["Title"];
+}
+
+<div class="container py-4">
+    <h1 class="text-center mb-5">
+        <i class="fas fa-envelope me-2"></i>@Localizer["ContactUs"]
+    </h1>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">@Localizer["SendMessage"]</h5>
+                </div>
+                <div class="card-body">
+                    <form id="contactForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">@Localizer["FullName"]</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">@Localizer["Email"]</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">@Localizer["Phone"]</label>
+                            <input type="tel" class="form-control" id="phone" name="phone">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="subject" class="form-label">@Localizer["Subject"]</label>
+                            <select class="form-select" id="subject" name="subject" required>
+                                <option value="">@Localizer["SelectSubject"]</option>
+                                <option value="general">@Localizer["GeneralInfo"]</option>
+                                <option value="product">@Localizer["ProductConsultation"]</option>
+                                <option value="support">@Localizer["TechnicalSupport"]</option>
+                                <option value="warranty">@Localizer["Warranty"]</option>
+                                <option value="complaint">@Localizer["Complaint"]</option>
+                                <option value="other">@Localizer["Other"]</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="message" class="form-label">@Localizer["Message"]</label>
+                            <textarea class="form-control" id="message" name="message" rows="5" required 
+                                      placeholder="@Localizer["MessagePlaceholder"]"></textarea>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>@Localizer["SendMessageButton"]
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">@Localizer["StoreInfo"]</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex mb-3">
+                        <i class="fas fa-map-marker-alt fa-2x text-primary me-3"></i>
+                        <div>
+                            <h6>@Localizer["Address"]</h6>
+                            <p class="text-muted mb-0">123 Đường ABC, Phường XYZ, Quận 1, TP.HCM</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex mb-3">
+                        <i class="fas fa-phone fa-2x text-primary me-3"></i>
+                        <div>
+                            <h6>@Localizer["PhoneNumber"]</h6>
+                            <p class="text-muted mb-0">1900-xxxx</p>
+                            <p class="text-muted mb-0">0123-456-789</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex mb-3">
+                        <i class="fas fa-envelope fa-2x text-primary me-3"></i>
+                        <div>
+                            <h6>@Localizer["EmailAddress"]</h6>
+                            <p class="text-muted mb-0">info@phonestore.vn</p>
+                            <p class="text-muted mb-0">support@phonestore.vn</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex">
+                        <i class="fas fa-clock fa-2x text-primary me-3"></i>
+                        <div>
+                            <h6>@Localizer["WorkingHours"]</h6>
+                            <p class="text-muted mb-0">Thứ 2 - Thứ 6: 8:00 - 22:00</p>
+                            <p class="text-muted mb-0">Thứ 7 - Chủ nhật: 9:00 - 21:00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">@Localizer["QuickContact"]</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="tel:1900-xxxx" class="btn btn-outline-primary">
+                            <i class="fas fa-phone me-2"></i>@Localizer["CallNow"]
+                        </a>
+                        <a href="mailto:info@phonestore.vn" class="btn btn-outline-primary">
+                            <i class="fas fa-envelope me-2"></i>@Localizer["SendEmail"]
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('contactForm');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const requiredFields = form.querySelectorAll('[required]');
+        let isValid = true;
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        if (!isValid) {
+            alert('@Localizer["PleaseFillRequired"]');
+            return;
+        }
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>@Localizer["Sending"]';
+        
+        setTimeout(function() {
+            alert('@Localizer["ThankYouMessage"]');
+            form.reset();
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>@Localizer["SendMessageButton"]';
+        }, 2000);
+    });
+});
+</script>
