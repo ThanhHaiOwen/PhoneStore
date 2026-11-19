@@ -643,5 +643,101 @@ namespace PhoneStore.Controllers
                 return View(model);
             }
         }
+
+        // POST: Account/ExternalLogin (Đăng nhập bằng Google)
+        [HttpPost]
+        [AllowAnonymous]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
+        {
+            var schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+            if (!schemes.Any(s => string.Equals(s.Name, provider, StringComparison.OrdinalIgnoreCase)))
+            {
+                TempData["ErrorMessage"] = "Đăng nhập bằng Google chưa được cấu hình ClientId & ClientSecret trong appsettings.json. Vui lòng thêm khóa Google OAuth để sử dụng!";
+                return RedirectToAction(nameof(Login), new { returnUrl });
+            }
+
+            var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Account", new { returnUrl });
+            var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+            return Challenge(properties, provider);
+        }
+
+        // GET: Account/ExternalLoginCallback
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null)
+        {
+            returnUrl ??= Url.Content("~/");
+
+            if (!string.IsNullOrEmpty(remoteError))
+            {
+                TempData["ErrorMessage"] = $"Lỗi từ nhà cung cấp đăng nhập: {remoteError}";
+                return RedirectToAction(nameof(Login), new { returnUrl });
+            }
+
+            var info = await _signInManager.GetExternalLoginInfoAsync();
+            if (info == null)
+            {
+                TempData["ErrorMessage"] = "Không thể lấy thông tin đăng nhập từ Google. Vui lòng thử lại.";
+                return RedirectToAction(nameof(Login), new { returnUrl });
+            }
+
+            // Nếu tài khoản đã liên kết Google trước đó -> đăng nhập luôn
+            var signInResult = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+            if (signInResult.Succeeded)
+            {
+                var existingLinkedUser = await _userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+                if (existingLinkedUser != null)
+                {
+                    await LogActivity("Login", "User", existingLinkedUser.Id.GetHashCode(), $"Đăng nhập Google thành công: {existingLinkedUser.Email}");
+                }
+                return LocalRedirect(returnUrl);
+            }
+
+            // Lấy email từ tài khoản Google
+            var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+            if (string.IsNullOrEmpty(email))
+            {
+                TempData["ErrorMessage"] = "Tài khoản Google không cung cấp địa chỉ Email.";
+                return RedirectToAction(nameof(Login), new { returnUrl });
+            }
+
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+            {
+                var firstName = info.Principal.FindFirstValue(ClaimTypes.GivenName) ?? info.Principal.FindFirstValue(ClaimTypes.Name) ?? "Người dùng";
+                var lastName = info.Principal.FindFirstValue(ClaimTypes.Surname) ?? "";
+
+                user = new ApplicationUser
+                {
+                    UserName = email,
+                    Email = email,
+                    EmailConfirmed = true,
+                    FirstName = firstName,
+                    LastName = lastName,
+                    CreatedAt = DateTime.Now
+                };
+
+                var createResult = await _userManager.CreateAsync(user);
+                if (!createResult.Succeeded)
+                {
+                    TempData["ErrorMessage"] = "Không thể tạo tài khoản từ Google: " + string.Join(", ", createResult.Errors.Select(e => e.Description));
+                    return RedirectToAction(nameof(Login), new { returnUrl });
+                }
+
+                await _userManager.AddToRoleAsync(user, "User");
+            }
+            else if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true;
+                await _userManager.UpdateAsync(user);
+            }
+
+            await _userManager.AddLoginAsync(user, info);
+            await _signInManager.SignInAsync(user, isPersistent: false);
+            await LogActivity("Login", "User", user.Id.GetHashCode(), $"Đăng nhập/Đăng ký Google thành công: {user.Email}");
+
+            return LocalRedirect(returnUrl);
+        }
     }
 } 

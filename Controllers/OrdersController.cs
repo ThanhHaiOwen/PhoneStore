@@ -284,15 +284,8 @@ public class OrdersController : Controller
             {
                 await _voucherService.RedeemAsync(userId, model.VoucherCode, order.Id, discount);
             }
-            try
-            {
-                var htmlMessage = GenerateOrderConfirmationEmail(order, cartItems);
-                await _emailSender.SendEmailAsync(order.Email, "Order Confirmation - PhoneStore", htmlMessage);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[Checkout] Gửi email thất bại: {ex.Message}");
-            }
+
+            // Xóa giỏ hàng ngay sau khi lưu đơn thành công
             if (userId != null)
             {
                 var userCartItems = await _context.CartItems
@@ -305,7 +298,26 @@ public class OrdersController : Controller
             {
                 HttpContext.Session.Remove("Cart");
             }
-            Console.WriteLine("[Checkout] Đặt hàng thành công");
+
+            // Gửi email xác nhận chạy nền (không chặn trang thanh toán nếu SMTP chậm hoặc bị chặn cổng trên cloud)
+            if (!string.IsNullOrWhiteSpace(order.Email))
+            {
+                var recipientEmail = order.Email;
+                var htmlMessage = GenerateOrderConfirmationEmail(order, cartItems);
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await _emailSender.SendEmailAsync(recipientEmail, "Xác nhận đơn hàng - PhoneStore", htmlMessage);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"[Checkout] Gửi email nền thất bại: {ex.Message}");
+                    }
+                });
+            }
+
+            Console.WriteLine($"[Checkout] Đặt hàng thành công #{order.Id}");
             if (model.paymentMethod == "bank")
             {
                 return RedirectToAction("BankTransferInfo", new { orderId = order.Id });

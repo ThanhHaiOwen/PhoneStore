@@ -29,6 +29,13 @@ namespace PhoneStore.Services
 
         public async Task<LuckyWheelSpin> SpinAsync(string userId)
         {
+            // Đảm bảo user tồn tại trong DB (tránh lỗi FOREIGN KEY khi cookie cũ)
+            var userExists = await _context.Users.AnyAsync(u => u.Id == userId);
+            if (!userExists)
+            {
+                throw new InvalidOperationException("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để quay thưởng.");
+            }
+
             // Kiểm tra xem user đã quay hôm nay chưa
             var todaySpin = await GetTodaySpinAsync(userId);
             if (todaySpin != null)
@@ -47,22 +54,34 @@ namespace PhoneStore.Services
 
             if (availablePrizes.Any())
             {
-                // Chọn ngẫu nhiên một voucher
-                var selectedVoucher = availablePrizes[_random.Next(availablePrizes.Count)];
-                
-                // Tạo UserVoucher cho user
-                var userVoucher = new UserVoucher
+                // Ưu tiên chọn voucher mà user chưa có trong Kho Voucher
+                var existingVoucherIds = await _context.UserVouchers
+                    .Where(uv => uv.UserId == userId)
+                    .Select(uv => uv.VoucherId)
+                    .ToListAsync();
+
+                var preferredPool = availablePrizes.Where(v => !existingVoucherIds.Contains(v.Id)).ToList();
+                var pool = preferredPool.Any() ? preferredPool : availablePrizes;
+                var selectedVoucher = pool[_random.Next(pool.Count)];
+
+                // Chỉ thêm UserVoucher nếu user chưa sở hữu mã này
+                if (!existingVoucherIds.Contains(selectedVoucher.Id))
                 {
-                    UserId = userId,
-                    VoucherId = selectedVoucher.Id,
-                    ClaimedAt = DateTime.Now,
-                    RedeemedCount = 0
-                };
+                    _context.UserVouchers.Add(new UserVoucher
+                    {
+                        UserId = userId,
+                        VoucherId = selectedVoucher.Id,
+                        ClaimedAt = DateTime.Now,
+                        RedeemedCount = 0
+                    });
+                }
 
                 spin.VoucherId = selectedVoucher.Id;
-                spin.ResultMessage = $"Chúc mừng! Bạn đã trúng voucher {selectedVoucher.Code} trị giá {selectedVoucher.DiscountValue:N0}₫";
-
-                _context.UserVouchers.Add(userVoucher);
+                spin.Voucher = selectedVoucher;
+                var discountText = selectedVoucher.Type == VoucherType.Percent
+                    ? $"{selectedVoucher.DiscountValue:0.##}%"
+                    : $"{selectedVoucher.DiscountValue:N0}₫";
+                spin.ResultMessage = $"Chúc mừng! Bạn đã trúng mã {selectedVoucher.Code} giảm {discountText}";
             }
             else
             {
@@ -84,10 +103,12 @@ namespace PhoneStore.Services
 
         public async Task<LuckyWheelSpin?> GetTodaySpinAsync(string userId)
         {
-            var today = DateTime.Today;
+            var startOfDay = DateTime.Today;
+            var endOfDay = startOfDay.AddDays(1);
             return await _context.LuckyWheelSpins
                 .Include(s => s.Voucher)
-                .Where(s => s.UserId == userId && s.SpunAt.Date == today)
+                .Where(s => s.UserId == userId && s.SpunAt >= startOfDay && s.SpunAt < endOfDay)
+                .OrderByDescending(s => s.SpunAt)
                 .FirstOrDefaultAsync();
         }
     }

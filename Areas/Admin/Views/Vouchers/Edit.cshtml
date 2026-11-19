@@ -47,7 +47,7 @@
                                 <i class="fas fa-dollar-sign me-2"></i>Giá Trị Giảm
                             </label>
                             <div class="input-group">
-                                <input asp-for="DiscountValue" class="form-control" placeholder="Nhập giá trị giảm..." />
+                                <input asp-for="DiscountValue" value="@Model.DiscountValue.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" class="form-control" placeholder="Nhập giá trị giảm..." />
                                 <span class="input-group-text" id="discountUnit">₫</span>
                             </div>
                             <span asp-validation-for="DiscountValue" class="text-danger"></span>
@@ -61,7 +61,7 @@
                                 <i class="fas fa-shopping-cart me-2"></i>Tổng Đơn Hàng Tối Thiểu
                             </label>
                             <div class="input-group">
-                                <input asp-for="MinOrderTotal" class="form-control" placeholder="Nhập tổng tối thiểu..." />
+                                <input asp-for="MinOrderTotal" value="@Model.MinOrderTotal.ToString("0", System.Globalization.CultureInfo.InvariantCulture)" type="number" min="0" class="form-control" placeholder="Nhập tổng tối thiểu..." />
                                 <span class="input-group-text">₫</span>
                             </div>
                             <span asp-validation-for="MinOrderTotal" class="text-danger"></span>

@@ -1,87 +1,97 @@
 @model PhoneStore.ViewModels.LoginViewModel
 @{
     ViewData["Title"] = "Đăng nhập";
+    var returnUrl = ViewData["ReturnUrl"] as string;
 }
 
-<div class="container py-5">
+<div class="tz-container py-5">
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
-            <div class="card shadow-lg border-0">
-                <div class="card-header bg-primary text-white text-center py-4">
-                    <h3 class="mb-0">
-                        <i class="fas fa-user-circle me-2"></i>Đăng nhập
-                    </h3>
-                    <p class="mb-0 mt-2">Chào mừng bạn quay trở lại PhoneStore</p>
+            <div class="card border-0 rounded-4 shadow-lg overflow-hidden" style="background: #323232;">
+                <div class="text-center py-4 px-4" style="background: #101010; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <div class="mb-2" style="font-size: 2rem; color: #ffffff;">
+                        <i class="fab fa-apple"></i>
+                    </div>
+                    <h3 class="mb-1 text-white fw-bold">Đăng nhập</h3>
+                    <p class="mb-0 small text-muted">Chào mừng bạn quay trở lại PhoneStore</p>
                 </div>
-                <div class="card-body p-4">
+
+                <div class="card-body p-4 p-md-5">
                     @if (TempData["SuccessMessage"] != null)
                     {
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            <i class="fas fa-check-circle me-2"></i>
-                            @TempData["SuccessMessage"]
+                        <div class="alert alert-success alert-dismissible fade show rounded-3 small" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     }
-                    
-                    <form asp-action="Login" asp-controller="Account" method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                        
-                        <div class="mb-3">
-                            <label asp-for="Email" class="form-label">
-                                <i class="fas fa-envelope me-2"></i>Email
-                            </label>
-                            <input asp-for="Email" class="form-control form-control-lg" placeholder="Nhập email của bạn">
-                            <span asp-validation-for="Email" class="text-danger"></span>
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-warning alert-dismissible fade show rounded-3 small" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
-                        
+                    }
+
+                    <form asp-action="Login" asp-controller="Account" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
                         <div class="mb-3">
-                            <label asp-for="Password" class="form-label">
-                                <i class="fas fa-lock me-2"></i>Mật khẩu
-                            </label>
+                            <label asp-for="Email" class="form-label small text-secondary fw-medium">Email</label>
+                            <input asp-for="Email" class="form-control form-control-lg rounded-3" placeholder="name@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label small text-secondary fw-medium">Mật khẩu</label>
                             <div class="input-group">
-                                <input asp-for="Password" type="password" class="form-control form-control-lg" placeholder="Nhập mật khẩu">
-                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <input asp-for="Password" type="password" class="form-control form-control-lg rounded-start-3" placeholder="Nhập mật khẩu" />
+                                <button class="btn btn-outline-secondary text-white border-secondary" type="button" id="togglePassword">
                                     <i class="fas fa-eye"></i>
                                 </button>
                             </div>
-                            <span asp-validation-for="Password" class="text-danger"></span>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
                         </div>
-                        
-                        <div class="mb-3 form-check">
-                            <input asp-for="RememberMe" type="checkbox" class="form-check-input">
-                            <label asp-for="RememberMe" class="form-check-label">Ghi nhớ đăng nhập</label>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check mb-0">
+                                <input asp-for="RememberMe" type="checkbox" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label small text-secondary">Ghi nhớ đăng nhập</label>
+                            </div>
+                            <a asp-action="ForgotPassword" class="small">Quên mật khẩu?</a>
                         </div>
-                        
+
                         <div class="d-grid mb-3">
-                            <button type="submit" class="btn btn-primary btn-lg">
-                                <i class="fas fa-sign-in-alt me-2"></i>Đăng nhập
+                            <button type="submit" class="tz-detail-buy-btn">
+                                Đăng nhập
                             </button>
-                        </div>
-                        
-                        <div class="text-center">
-                            <a asp-action="ForgotPassword" class="text-decoration-none">Quên mật khẩu?</a>
                         </div>
                     </form>
-                    
-                    <hr class="my-4">
-                    
-                    <div class="text-center">
-                        <p class="text-muted mb-3">Hoặc đăng nhập với</p>
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-outline-primary">
-                                <i class="fab fa-facebook-f me-2"></i>Facebook
-                            </button>
-                            <button class="btn btn-outline-danger">
-                                <i class="fab fa-google me-2"></i>Google
-                            </button>
-                        </div>
+
+                    <div class="d-flex align-items-center my-4">
+                        <hr class="flex-grow-1 border-secondary opacity-25" />
+                        <span class="px-3 small text-muted">Hoặc tiếp tục với</span>
+                        <hr class="flex-grow-1 border-secondary opacity-25" />
                     </div>
-                    
-                    <hr class="my-4">
-                    
-                    <div class="text-center">
-                        <p class="mb-0">Chưa có tài khoản? 
-                            <a asp-action="Register" class="text-decoration-none fw-bold">Đăng ký ngay</a>
+
+                    <!-- Google Sign-In Only (Facebook removed) -->
+                    <form asp-controller="Account" asp-action="ExternalLogin" method="post" class="d-grid">
+                        <input type="hidden" name="provider" value="Google" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="btn btn-light bg-white text-dark fw-semibold py-2 rounded-3 d-flex align-items-center justify-content-center gap-2 shadow-sm" style="background: #ffffff !important; color: #1c1c1e !important; height: 48px;">
+                            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            </svg>
+                            <span>Đăng nhập bằng Google</span>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
+                        <p class="mb-0 small text-secondary">
+                            Chưa có tài khoản?
+                            <a asp-action="Register" class="fw-semibold">Đăng ký ngay</a>
                         </p>
                     </div>
                 </div>
@@ -90,45 +100,19 @@
     </div>
 </div>
 
-<style>
-.card {
-    border-radius: 15px;
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const passwordInput = document.getElementById('Password');
+            const icon = this.querySelector('i');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+    </script>
 }
-
-.form-control {
-    border-radius: 10px;
-    border: 2px solid #e9ecef;
-    transition: all 0.3s ease;
-}
-
-.form-control:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-}
-
-.btn {
-    border-radius: 10px;
-    font-weight: 600;
-}
-
-.card-header {
-    border-radius: 15px 15px 0 0 !important;
-}
-</style>
-
-<script>
-document.getElementById('togglePassword').addEventListener('click', function() {
-    const password = document.querySelector('input[type="password"]');
-    const icon = this.querySelector('i');
-    
-    if (password.type === 'password') {
-        password.type = 'text';
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-    } else {
-        password.type = 'password';
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
-    }
-});
-</script> 

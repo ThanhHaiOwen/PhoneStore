@@ -1,309 +1,189 @@
 @model IEnumerable<PhoneStore.Models.Product>
-@inject IViewLocalizer Localizer
 @{
-    ViewData["Title"] = Localizer["ProductsTitle"];
+    var currentCategoryObj = ViewBag.CurrentCategoryObj as PhoneStore.Models.Category;
+    var categories = ViewBag.Categories as List<PhoneStore.Models.Category> ?? new List<PhoneStore.Models.Category>();
+    var subcategories = ViewBag.Subcategories as List<PhoneStore.Models.Subcategory> ?? new List<PhoneStore.Models.Subcategory>();
+    var currentCategoryId = ViewData["CurrentCategory"] as int?;
+    var currentSubcategoryId = ViewData["CurrentSubcategory"] as int?;
+    var currentFilter = ViewData["CurrentFilter"] as string;
+    var currentSort = ViewData["CurrentSort"] as string;
+    var currentPriceRange = ViewData["CurrentPriceRange"] as string;
+
+    string pageHeading = currentCategoryObj != null ? currentCategoryObj.Name : "Sản phẩm Apple";
+    ViewData["Title"] = pageHeading;
+
+    string bannerImg = currentCategoryId switch
+    {
+        1 => "/images/banners/6.png",
+        2 => "/images/banners/3.png",
+        3 => "/images/banners/5.png",
+        4 => "/images/banners/2.png",
+        5 => "/images/banners/1.png",
+        _ => "/images/banners/4.png"
+    };
 }
 
-<div class="container py-4">
-    <!-- Page Header -->
-    <div class="row mb-4">
-        <div class="col-md-8">
-            <h1 class="mb-3">@Localizer["PhoneProducts"]</h1>
-            <p class="text-muted">@Localizer["PhoneProductsDesc"]</p>
-        </div>
-        <div class="col-md-4 text-end">
-            <span class="text-muted">@Localizer["DisplayingProducts", Model.Count()]</span>
-        </div>
+<div class="tz-container py-4">
+    <!-- TopZone Centered Category Heading -->
+    <div class="text-center mb-4">
+        <h1 class="tz-section-title mb-2">
+            <i class="fab fa-apple"></i>
+            <span>@pageHeading</span>
+        </h1>
+        @if (!string.IsNullOrEmpty(currentFilter))
+        {
+            <p class="text-muted mb-0">Kết quả tìm kiếm cho từ khóa: <strong class="text-white">"@currentFilter"</strong> (@Model.Count() sản phẩm)</p>
+        }
+        else if (currentCategoryObj != null)
+        {
+            <p class="text-muted mb-0">@currentCategoryObj.Description</p>
+        }
     </div>
 
-    <div class="row">
-        <!-- Sidebar Filters -->
-        <div class="col-lg-3 col-md-3 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>@Localizer["Filters"]</h5>
-                </div>
-                <div class="card-body">
-                    <form id="filterForm" method="get">
-                    <!-- Category Filter -->
-                    <div class="mb-4">
-                        <h6>@Localizer["Categories"]</h6>
-                        <div class="list-group list-group-flush">
-                            <a href="@Url.Action("Index", "Products")" 
-                               class="list-group-item list-group-item-action @(ViewData["CurrentCategory"] == null ? "active" : "")">
-                                @Localizer["AllCategories"]
-                            </a>
-                            @if (ViewBag.Categories != null)
-                            {
-                                foreach (var category in ViewBag.Categories)
-                                {
-                                    <a href="@Url.Action("Index", "Products", new { categoryId = category.Id })" 
-                                       class="list-group-item list-group-item-action @(ViewData["CurrentCategory"]?.ToString() == category.Id.ToString() ? "active" : "")">
-                                        @category.Name
-                                    </a>
-                                }
-                            }
-                        </div>
-                    </div>
+    <!-- Category Panoramic Banner -->
+    <div class="rounded-4 overflow-hidden shadow mb-4" style="background: #101010;">
+        <img src="@bannerImg" alt="@pageHeading" class="w-100 d-block" style="max-height: 320px; object-fit: cover;" />
+    </div>
 
-                    <!-- Price Range Filter -->
-                    <div class="mb-4">
-                        <h6>@Localizer["PriceRange"]</h6>
-                        <div class="form-check">
-                                <input class="form-check-input" type="radio" name="priceRange" id="price1" value="0-10000000" onchange="this.form.submit()" @(Context.Request.Query["priceRange"]=="0-10000000" ? "checked" : "")>
-                            <label class="form-check-label" for="price1">
-                                @Localizer["Under10Million"]
-                            </label>
-                        </div>
-                        <div class="form-check">
-                                <input class="form-check-input" type="radio" name="priceRange" id="price2" value="10000000-20000000" onchange="this.form.submit()" @(Context.Request.Query["priceRange"]=="10000000-20000000" ? "checked" : "")>
-                            <label class="form-check-label" for="price2">
-                                @Localizer["10To20Million"]
-                            </label>
-                        </div>
-                        <div class="form-check">
-                                <input class="form-check-input" type="radio" name="priceRange" id="price3" value="20000000-30000000" onchange="this.form.submit()" @(Context.Request.Query["priceRange"]=="20000000-30000000" ? "checked" : "")>
-                            <label class="form-check-label" for="price3">
-                                @Localizer["20To30Million"]
-                            </label>
-                        </div>
-                        <div class="form-check">
-                                <input class="form-check-input" type="radio" name="priceRange" id="price4" value="30000000-999999999" onchange="this.form.submit()" @(Context.Request.Query["priceRange"]=="30000000-999999999" ? "checked" : "")>
-                            <label class="form-check-label" for="price4">
-                                @Localizer["Over30Million"]
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Brand Filter -->
-                    <div class="mb-4">
-                        <h6>@Localizer["Brand"]</h6>
-                        <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="brands" value="Apple" id="brandApple" onchange="this.form.submit()" @(Context.Request.Query["brands"].Contains("Apple") ? "checked" : "")>
-                            <label class="form-check-label" for="brandApple">Apple</label>
-                        </div>
-                        <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="brands" value="Samsung" id="brandSamsung" onchange="this.form.submit()" @(Context.Request.Query["brands"].Contains("Samsung") ? "checked" : "")>
-                            <label class="form-check-label" for="brandSamsung">Samsung</label>
-                        </div>
-                        <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="brands" value="Xiaomi" id="brandXiaomi" onchange="this.form.submit()" @(Context.Request.Query["brands"].Contains("Xiaomi") ? "checked" : "")>
-                            <label class="form-check-label" for="brandXiaomi">Xiaomi</label>
-                        </div>
-                        <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="brands" value="OPPO" id="brandOppo" onchange="this.form.submit()" @(Context.Request.Query["brands"].Contains("OPPO") ? "checked" : "")>
-                            <label class="form-check-label" for="brandOppo">OPPO</label>
-                        </div>
-                    </div>
-
-                    <!-- Color Filter -->
-                    <div class="mb-4">
-                        <h6>@Localizer["Color"]</h6>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="colors" value="Đen" id="colorBlack" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Đen") ? "checked" : "")>
-                            <label class="form-check-label" for="colorBlack">
-                                <span class="badge bg-dark me-1">●</span>@Localizer["Black"]
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="colors" value="Trắng" id="colorWhite" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Trắng") ? "checked" : "")>
-                            <label class="form-check-label" for="colorWhite">
-                                <span class="badge bg-light text-dark me-1">●</span>@Localizer["White"]
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="colors" value="Xanh" id="colorBlue" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Xanh") ? "checked" : "")>
-                            <label class="form-check-label" for="colorBlue">
-                                <span class="badge bg-primary me-1">●</span>@Localizer["Blue"]
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="colors" value="Đỏ" id="colorRed" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Đỏ") ? "checked" : "")>
-                            <label class="form-check-label" for="colorRed">
-                                <span class="badge bg-danger me-1">●</span>@Localizer["Red"]
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="colors" value="Vàng" id="colorYellow" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Vàng") ? "checked" : "")>
-                            <label class="form-check-label" for="colorYellow">
-                                <span class="badge bg-warning me-1">●</span>@Localizer["Yellow"]
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="colors" value="Tím" id="colorPurple" onchange="this.form.submit()" @(Context.Request.Query["colors"].Contains("Tím") ? "checked" : "")>
-                            <label class="form-check-label" for="colorPurple">
-                                <span class="badge bg-secondary me-1">●</span>@Localizer["Purple"]
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Rating Filter -->
-                    <div class="mb-4">
-                        <h6>@Localizer["Rating"]</h6>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="rating" id="rating5" value="5" onchange="this.form.submit()" @(Context.Request.Query["rating"]=="5" ? "checked" : "")>
-                            <label class="form-check-label" for="rating5">
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <span class="ms-1">@Localizer["5StarsAndUp"]</span>
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="rating" id="rating4" value="4" onchange="this.form.submit()" @(Context.Request.Query["rating"]=="4" ? "checked" : "")>
-                            <label class="form-check-label" for="rating4">
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="far fa-star text-warning"></i>
-                                <span class="ms-1">@Localizer["4StarsAndUp"]</span>
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="rating" id="rating3" value="3" onchange="this.form.submit()" @(Context.Request.Query["rating"]=="3" ? "checked" : "")>
-                            <label class="form-check-label" for="rating3">
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="far fa-star text-warning"></i>
-                                <i class="far fa-star text-warning"></i>
-                                <span class="ms-1">@Localizer["3StarsAndUp"]</span>
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="rating" id="rating2" value="2" onchange="this.form.submit()" @(Context.Request.Query["rating"]=="2" ? "checked" : "")>
-                            <label class="form-check-label" for="rating2">
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="fas fa-star text-warning"></i>
-                                <i class="far fa-star text-warning"></i>
-                                <i class="far fa-star text-warning"></i>
-                                <i class="far fa-star text-warning"></i>
-                                <span class="ms-1">@Localizer["2StarsAndUp"]</span>
-                            </label>
-                        </div>
-                    </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- Products Grid -->
-        <div class="col-lg-9">
-            <!-- Search and Sort Bar -->
-            <div class="row mb-4">
-                <div class="col-md-6">
-                    <form method="get" class="d-flex">
-                        <input type="text" name="searchString" class="form-control me-2" 
-                               placeholder="@Localizer["SearchProductsPlaceholder"]" value="@ViewData["CurrentFilter"]">
-                        <button type="submit" class="btn btn-outline-primary">
-                            <i class="fas fa-search"></i>
-                        </button>
-                    </form>
-                </div>
-                <div class="col-md-6 text-end">
-                    <div class="dropdown">
-                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-sort me-1"></i>@Localizer["Sort"]
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { sortOrder = "", searchString = ViewData["CurrentFilter"], categoryId = ViewData["CurrentCategory"] })">
-                                <i class="fas fa-sort-alpha-down me-2"></i>@Localizer["NameAZ"]
-                            </a></li>
-                            <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { sortOrder = "name_desc", searchString = ViewData["CurrentFilter"], categoryId = ViewData["CurrentCategory"] })">
-                                <i class="fas fa-sort-alpha-up me-2"></i>@Localizer["NameZA"]
-                            </a></li>
-                            <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { sortOrder = "Price", searchString = ViewData["CurrentFilter"], categoryId = ViewData["CurrentCategory"] })">
-                                <i class="fas fa-sort-numeric-down me-2"></i>@Localizer["PriceAscending"]
-                            </a></li>
-                            <li><a class="dropdown-item" href="@Url.Action("Index", "Products", new { sortOrder = "price_desc", searchString = ViewData["CurrentFilter"], categoryId = ViewData["CurrentCategory"] })">
-                                <i class="fas fa-sort-numeric-up me-2"></i>@Localizer["PriceDescending"]
-                            </a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Products -->
-            @if (Model.Any())
+    <!-- TopZone Horizontal Filter Bar (No clunky left sidebar) -->
+    <div class="tz-filter-bar">
+        <div class="tz-series-pills">
+            @if (currentCategoryId.HasValue && subcategories.Any())
             {
-                <div class="row g-4">
-                    @foreach (var product in Model)
-                    {
-                        <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
-                            <div class="product-card w-100">
-                                <div class="product-img-wrapper">
-                                    <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "https://via.placeholder.com/300x300/cccccc/666666?text=No+Image" : product.ImageUrl)" class="product-img" alt="@product.Name" />
-                                </div>
-                                <div class="product-info d-flex flex-column align-items-center">
-                                    <div class="product-title">@product.Name</div>
-                                    <div>
-                                        <span class="product-price">@product.Price.ToString("N0") ₫</span>
-                                    </div>
-                                    <div class="d-flex justify-content-center gap-2 mt-3">
-                                        <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="btn btn-outline-primary btn-sm">@Localizer["Details"]</a>
-                                            @if (product.StockQuantity > 0)
-                                            {
-                                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-inline">
-                                                    <input type="hidden" name="productId" value="@product.Id" />
-                                                <button type="submit" class="btn btn-primary btn-sm">@Localizer["AddToCart"]</button>
-                                                </form>
-                                            }
-                                            else
-                                            {
-                                            <button class="btn btn-secondary btn-sm" disabled>@Localizer["OutOfStock"]</button>
-                                            }
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                </div>
+                <a href="@Url.Action("Index", "Products", new { categoryId = currentCategoryId, sortOrder = currentSort, priceRange = currentPriceRange, searchString = currentFilter })"
+                   class="tz-series-pill @(!currentSubcategoryId.HasValue ? "active" : "")">
+                    Tất cả @pageHeading
+                </a>
+                @foreach (var sub in subcategories)
+                {
+                    <a href="@Url.Action("Index", "Products", new { categoryId = currentCategoryId, subcategoryId = sub.Id, sortOrder = currentSort, priceRange = currentPriceRange, searchString = currentFilter })"
+                       class="tz-series-pill @(currentSubcategoryId == sub.Id ? "active" : "")">
+                        @sub.Name
+                    </a>
+                }
             }
             else
             {
-                <div class="text-center py-5">
-                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
-                    <h4 class="text-muted">@Localizer["NoProductsFound"]</h4>
-                    <p class="text-muted">@Localizer["TryDifferentKeywords"]</p>
-                    <a href="@Url.Action("Index", "Products")" class="btn btn-primary">
-                        <i class="fas fa-home me-1"></i>@Localizer["BackToProducts"]
+                <a href="@Url.Action("Index", "Products", new { sortOrder = currentSort, priceRange = currentPriceRange, searchString = currentFilter })"
+                   class="tz-series-pill @(!currentCategoryId.HasValue ? "active" : "")">
+                    Tất cả Apple
+                </a>
+                @foreach (var cat in categories)
+                {
+                    <a href="@Url.Action("Index", "Products", new { categoryId = cat.Id, sortOrder = currentSort, priceRange = currentPriceRange, searchString = currentFilter })"
+                       class="tz-series-pill @(currentCategoryId == cat.Id ? "active" : "")">
+                        @cat.Name
                     </a>
+                }
+            }
+        </div>
+
+        <!-- Price Range & Sort Controls -->
+        <form method="get" asp-controller="Products" asp-action="Index" class="tz-filter-controls">
+            @if (currentCategoryId.HasValue)
+            {
+                <input type="hidden" name="categoryId" value="@currentCategoryId" />
+            }
+            @if (currentSubcategoryId.HasValue)
+            {
+                <input type="hidden" name="subcategoryId" value="@currentSubcategoryId" />
+            }
+            @if (!string.IsNullOrEmpty(currentFilter))
+            {
+                <input type="hidden" name="searchString" value="@currentFilter" />
+            }
+
+            <select name="priceRange" class="tz-select-pill" onchange="this.form.submit()" aria-label="Khoảng giá">
+                <option value="">Tất cả mức giá</option>
+                @if (currentPriceRange == "0-5000000") { <option value="0-5000000" selected>Dưới 5 triệu</option> } else { <option value="0-5000000">Dưới 5 triệu</option> }
+                @if (currentPriceRange == "5000000-15000000") { <option value="5000000-15000000" selected>5 - 15 triệu</option> } else { <option value="5000000-15000000">5 - 15 triệu</option> }
+                @if (currentPriceRange == "15000000-25000000") { <option value="15000000-25000000" selected>15 - 25 triệu</option> } else { <option value="15000000-25000000">15 - 25 triệu</option> }
+                @if (currentPriceRange == "25000000-999999999") { <option value="25000000-999999999" selected>Trên 25 triệu</option> } else { <option value="25000000-999999999">Trên 25 triệu</option> }
+            </select>
+
+            <select name="sortOrder" class="tz-select-pill" onchange="this.form.submit()" aria-label="Sắp xếp">
+                <option value="">Xếp theo: Nổi bật</option>
+                @if (currentSort == "popular") { <option value="popular" selected>Xem nhiều nhất</option> } else { <option value="popular">Xem nhiều nhất</option> }
+                @if (currentSort == "Price") { <option value="Price" selected>Giá thấp đến cao</option> } else { <option value="Price">Giá thấp đến cao</option> }
+                @if (currentSort == "price_desc") { <option value="price_desc" selected>Giá cao đến thấp</option> } else { <option value="price_desc">Giá cao đến thấp</option> }
+            </select>
+
+            @if (!string.IsNullOrEmpty(currentPriceRange) || !string.IsNullOrEmpty(currentSort) || !string.IsNullOrEmpty(currentFilter) || currentSubcategoryId.HasValue)
+            {
+                <a href="@Url.Action("Index", "Products", new { categoryId = currentCategoryId })" class="tz-series-pill small text-warning border-warning border-opacity-50" title="Xóa bộ lọc">
+                    <i class="fas fa-times me-1"></i>Xóa lọc
+                </a>
+            }
+        </form>
+    </div>
+
+    <!-- Products Grid (4 Columns on Desktop, 2 on Mobile) -->
+    @if (Model.Any())
+    {
+        <div class="row g-3 g-md-4 mb-5">
+            @foreach (var product in Model)
+            {
+                var oldPrice = Math.Round(product.Price * 1.1m / 10000m) * 10000m;
+                <div class="col-6 col-md-4 col-lg-3 d-flex">
+                    <div class="tz-product-card w-100">
+                        <div class="tz-card-top-badges">
+                            @if (product.IsFeatured)
+                            {
+                                <span class="tz-badge-new">Mới</span>
+                            }
+                            else
+                            {
+                                <span></span>
+                            }
+                            <span class="tz-badge-installment">Trả góp 0%</span>
+                        </div>
+
+                        <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="text-decoration-none">
+                            <div class="tz-card-img-box">
+                                <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/products/a092143c-2b22-44e4-948e-322a9560681f.webp" : product.ImageUrl)" alt="@product.Name" loading="lazy" />
+                            </div>
+                            <h3 class="tz-card-title" title="@product.Name">@product.Name</h3>
+                        </a>
+
+                        <div class="tz-card-price-row">
+                            <span class="tz-price-now">@product.Price.ToString("N0")₫</span>
+                            <span class="tz-price-old">@oldPrice.ToString("N0")₫</span>
+                            <span class="tz-price-percent">-10%</span>
+                        </div>
+
+                        <div class="tz-promo-note">Online giá rẻ quá</div>
+
+                        <div class="tz-card-actions">
+                            <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="tz-btn-buy">
+                                Mua ngay
+                            </a>
+                            @if (product.StockQuantity > 0)
+                            {
+                                <button type="button" class="tz-btn-cart-icon" onclick="addToCartAjax(@product.Id, 1, this)" title="Thêm vào giỏ hàng">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="tz-btn-cart-icon opacity-50" disabled title="Tạm hết hàng">
+                                    <i class="fas fa-ban"></i>
+                                </button>
+                            }
+                        </div>
+                    </div>
                 </div>
             }
         </div>
-    </div>
+    }
+    else
+    {
+        <div class="text-center py-5 my-4 rounded-4" style="background: #323232;">
+            <i class="fab fa-apple fa-3x text-muted mb-3"></i>
+            <h4 class="text-white mb-2">Không tìm thấy sản phẩm phù hợp</h4>
+            <p class="text-muted mb-4">Vui lòng thử lại với bộ lọc hoặc từ khóa tìm kiếm khác.</p>
+            <a href="@Url.Action("Index", "Products")" class="btn rounded-pill px-4 py-2 text-white fw-semibold" style="background: #0071e3;">
+                Xem toàn bộ sản phẩm Apple
+            </a>
+        </div>
+    }
 </div>
-
-<!-- CSS đã được chuyển vào site.css -->
-
-<script>
-// Update cart count when adding to cart
-document.addEventListener('DOMContentLoaded', function() {
-    const addToCartForms = document.querySelectorAll('form[asp-controller="Cart"]');
-    addToCartForms.forEach(function(form) {
-        form.addEventListener('submit', function() {
-            // Update cart count after form submission
-            setTimeout(function() {
-                fetch('/Cart/GetCartCount')
-                    .then(response => response.json())
-                    .then(data => {
-                        // Update the cart badge by refreshing the ViewComponent
-                        const cartBadge = document.querySelector('.position-absolute.badge');
-                        if (cartBadge) {
-                            if (data.count > 0) {
-                                cartBadge.textContent = data.count;
-                                cartBadge.style.display = 'inline';
-                            } else {
-                                cartBadge.style.display = 'none';
-                            }
-                        }
-                    })
-                    .catch(error => console.error('Error:', error));
-            }, 1000);
-        });
-    });
-});
-</script> 

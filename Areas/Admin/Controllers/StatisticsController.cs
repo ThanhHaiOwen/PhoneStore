@@ -19,411 +19,322 @@ namespace PhoneStore.Areas.Admin.Controllers
 
         public async Task<IActionResult> Index()
         {
-            // Thống kê số lượng đơn hàng theo ngày trong 30 ngày gần nhất (loại trừ đơn hàng đã hủy)
             var today = DateTime.Today;
             var fromDate = today.AddDays(-29);
-            var ordersByDay = await _context.Orders
-                .Where(o => o.OrderDate >= fromDate && o.Status != "Cancelled" && o.Status != "Hủy")
+            var fromMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-11);
+            var fromYear = today.Year - 4;
+
+            // Load core tables once (avoids EF Core SQLite decimal Sum/OrderBy limitations & speeds up dashboard)
+            var allOrders = await _context.Orders.AsNoTracking().ToListAsync();
+            var validOrders = allOrders.Where(o => o.Status != "Cancelled" && o.Status != "Hủy").ToList();
+
+            var allOrderItems = await _context.OrderItems
+                .Include(oi => oi.Order)
+                .Include(oi => oi.Product)
+                .ThenInclude(p => p.Category)
+                .AsNoTracking()
+                .ToListAsync();
+            var validOrderItems = allOrderItems
+                .Where(oi => oi.Order != null && oi.Product != null && oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy")
+                .ToList();
+
+            var allProducts = await _context.Products
+                .Include(p => p.Category)
+                .AsNoTracking()
+                .ToListAsync();
+
+            var ordersByDay = validOrders
+                .Where(o => o.OrderDate >= fromDate)
                 .GroupBy(o => o.OrderDate.Date)
                 .Select(g => new { Date = g.Key, Count = g.Count() })
                 .OrderBy(g => g.Date)
-                .ToListAsync();
+                .ToList();
 
-            // Thống kê số lượng đơn hàng theo tháng trong 12 tháng gần nhất (loại trừ đơn hàng đã hủy)
-            var fromMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-11);
-            var ordersByMonth = await _context.Orders
-                .Where(o => o.OrderDate >= fromMonth && o.Status != "Cancelled" && o.Status != "Hủy")
+            var ordersByMonth = validOrders
+                .Where(o => o.OrderDate >= fromMonth)
                 .GroupBy(o => new { o.OrderDate.Year, o.OrderDate.Month })
                 .Select(g => new { Year = g.Key.Year, Month = g.Key.Month, Count = g.Count() })
                 .OrderBy(g => g.Year).ThenBy(g => g.Month)
-                .ToListAsync();
+                .ToList();
 
-            // Thống kê số lượng đơn hàng theo năm (5 năm gần nhất) (loại trừ đơn hàng đã hủy)
-            var fromYear = today.Year - 4;
-            var ordersByYear = await _context.Orders
-                .Where(o => o.OrderDate.Year >= fromYear && o.Status != "Cancelled" && o.Status != "Hủy")
+            var ordersByYear = validOrders
+                .Where(o => o.OrderDate.Year >= fromYear)
                 .GroupBy(o => o.OrderDate.Year)
                 .Select(g => new { Year = g.Key, Count = g.Count() })
                 .OrderBy(g => g.Year)
-                .ToListAsync();
+                .ToList();
 
-            // Thống kê top 5 sản phẩm bán chạy nhất (chỉ tính từ đơn hàng không bị hủy)
-            var bestSellingProducts = await _context.OrderItems
-                .Include(oi => oi.Order)
-                .Where(oi => oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy")
+            var bestSellingProducts = validOrderItems
                 .GroupBy(oi => new { oi.ProductId, oi.Product.Name })
                 .Select(g => new { ProductId = g.Key.ProductId, ProductName = g.Key.Name, TotalSold = g.Sum(x => x.Quantity) })
                 .OrderByDescending(g => g.TotalSold)
                 .Take(5)
-                .ToListAsync();
+                .ToList();
 
-            // Thống kê số lượng tồn kho từng sản phẩm
-            var inventoryByProduct = await _context.Products
+            var inventoryByProduct = allProducts
                 .Select(p => new { ProductName = p.Name, StockQuantity = p.StockQuantity })
                 .OrderBy(p => p.ProductName)
-                .ToListAsync();
+                .ToList();
 
-            // Thống kê số lượng phiếu nhập kho và phiếu xuất kho
             var importReceiptsCount = await _context.InventoryReceipts.CountAsync();
             var exportReceiptsCount = await _context.PurchaseOrders.CountAsync(po => po.Status == "Completed");
 
-            // Thống kê top 5 khách hàng mua nhiều nhất (chỉ tính từ đơn hàng không bị hủy)
-            var topCustomers = await _context.Orders
-                .Where(o => o.Status != "Cancelled" && o.Status != "Hủy")
+            var topCustomers = validOrders
                 .GroupBy(o => new { o.UserId, o.CustomerName })
                 .Select(g => new { UserId = g.Key.UserId, CustomerName = g.Key.CustomerName, OrderCount = g.Count(), TotalAmount = g.Sum(x => x.TotalAmount) })
                 .OrderByDescending(g => g.OrderCount)
                 .ThenByDescending(g => g.TotalAmount)
                 .Take(5)
-                .ToListAsync();
+                .ToList();
 
-            // Thống kê tổng quan về trạng thái đơn hàng
-            var totalOrders = await _context.Orders.CountAsync();
-            var cancelledOrders = await _context.Orders.CountAsync(o => o.Status == "Cancelled" || o.Status == "Hủy");
+            var totalOrders = allOrders.Count;
+            var cancelledOrders = allOrders.Count(o => o.Status == "Cancelled" || o.Status == "Hủy");
             var activeOrders = totalOrders - cancelledOrders;
 
-            // ========== THỐNG KÊ ĐƠN HÀNG CHI TIẾT ==========
-            
-            // 1. Số lượng đơn hàng theo trạng thái
-            var ordersByStatus = await _context.Orders
+            var ordersByStatus = allOrders
                 .GroupBy(o => o.Status)
                 .Select(g => new { Status = g.Key, Count = g.Count() })
                 .OrderByDescending(g => g.Count)
-                .ToListAsync();
+                .ToList();
 
-            // 2. Tỷ lệ hoàn thành đơn hàng
-            var deliveredOrders = await _context.Orders.CountAsync(o => o.Status == "Delivered");
+            var deliveredOrders = allOrders.Count(o => o.Status == "Delivered");
             var completionRate = totalOrders > 0 ? (double)deliveredOrders / totalOrders * 100 : 0;
 
-            // 3. Đơn hàng theo tuần trong 12 tuần gần nhất
-            var fromWeekStats = today.AddDays(-84); // 12 tuần = 84 ngày
-            var ordersForWeekStats = await _context.Orders
+            var fromWeekStats = today.AddDays(-84);
+            var ordersByWeek = allOrders
                 .Where(o => o.OrderDate >= fromWeekStats)
-                .ToListAsync();
-            var ordersByWeek = ordersForWeekStats
                 .GroupBy(o => CultureInfo.CurrentCulture.Calendar.GetWeekOfYear(o.OrderDate, CalendarWeekRule.FirstDay, DayOfWeek.Monday))
                 .Select(g => new { Week = g.Key, Count = g.Count() })
                 .OrderBy(g => g.Week)
                 .ToList();
 
-            // 4. Phân tích lý do hủy đơn hàng
-            var cancelledOrdersWithReasons = await _context.Orders
+            var cancelledOrdersWithReasons = allOrders
                 .Where(o => (o.Status == "Cancelled" || o.Status == "Hủy") && !string.IsNullOrEmpty(o.Notes) && o.Notes.Contains("Lý do hủy:"))
-                .ToListAsync();
+                .ToList();
 
-            var cancelReasons = new List<object>();
-            if (cancelledOrdersWithReasons.Any())
-            {
-                var reasonGroups = cancelledOrdersWithReasons
-                    .Select(o => {
-                        var noteParts = o.Notes.Split("Lý do hủy:");
-                        return noteParts.Length > 1 ? noteParts[1].Trim() : "Không xác định";
-                    })
-                    .GroupBy(reason => reason)
-                    .Select(g => new { Reason = g.Key, Count = g.Count() })
-                    .OrderByDescending(g => g.Count)
-                    .ToList();
+            var cancelReasons = cancelledOrdersWithReasons
+                .Select(o => {
+                    var noteParts = o.Notes!.Split("Lý do hủy:");
+                    return noteParts.Length > 1 ? noteParts[1].Trim() : "Không xác định";
+                })
+                .GroupBy(reason => reason)
+                .Select(g => new { Reason = g.Key, Count = g.Count() })
+                .OrderByDescending(g => g.Count)
+                .Cast<object>()
+                .ToList();
 
-                cancelReasons = reasonGroups.Cast<object>().ToList();
-            }
-
-            // ========== THỐNG KÊ SẢN PHẨM ==========
-            
-            // 1. Sản phẩm bán chạy nhất (theo số lượng và doanh thu)
-            var bestSellingByQuantity = await _context.OrderItems
-                .Include(oi => oi.Order)
-                .Include(oi => oi.Product)
-                .Where(oi => oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy")
+            var bestSellingByQuantity = validOrderItems
                 .GroupBy(oi => new { oi.ProductId, oi.Product.Name, oi.Product.Brand })
-                .Select(g => new { 
-                    ProductId = g.Key.ProductId, 
-                    ProductName = g.Key.Name, 
+                .Select(g => new {
+                    ProductId = g.Key.ProductId,
+                    ProductName = g.Key.Name,
                     Brand = g.Key.Brand,
                     TotalSold = g.Sum(x => x.Quantity),
                     TotalRevenue = g.Sum(x => x.Quantity * x.UnitPrice)
                 })
                 .OrderByDescending(g => g.TotalSold)
                 .Take(10)
-                .ToListAsync();
+                .ToList();
 
-            var bestSellingByRevenue = await _context.OrderItems
-                .Include(oi => oi.Order)
-                .Include(oi => oi.Product)
-                .Where(oi => oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy")
+            var bestSellingByRevenue = validOrderItems
                 .GroupBy(oi => new { oi.ProductId, oi.Product.Name, oi.Product.Brand })
-                .Select(g => new { 
-                    ProductId = g.Key.ProductId, 
-                    ProductName = g.Key.Name, 
+                .Select(g => new {
+                    ProductId = g.Key.ProductId,
+                    ProductName = g.Key.Name,
                     Brand = g.Key.Brand,
                     TotalSold = g.Sum(x => x.Quantity),
                     TotalRevenue = g.Sum(x => x.Quantity * x.UnitPrice)
                 })
                 .OrderByDescending(g => g.TotalRevenue)
                 .Take(10)
-                .ToListAsync();
+                .ToList();
 
-            // 2. Sản phẩm tồn kho và cảnh báo hết hàng
-            var lowStockProducts = await _context.Products
-                .Where(p => p.StockQuantity <= 10) // Cảnh báo khi còn 10 sản phẩm trở xuống
-                .Select(p => new { 
-                    ProductId = p.Id, // Bổ sung dòng này
-                    ProductName = p.Name, 
+            var lowStockProducts = allProducts
+                .Where(p => p.StockQuantity <= 10)
+                .Select(p => new {
+                    ProductId = p.Id,
+                    ProductName = p.Name,
                     StockQuantity = p.StockQuantity,
-                    Category = p.Category.Name,
+                    Category = p.Category?.Name ?? "",
                     Brand = p.Brand
                 })
                 .OrderBy(p => p.StockQuantity)
-                .ToListAsync();
+                .ToList();
 
-            var outOfStockProducts = await _context.Products
+            var outOfStockProducts = allProducts
                 .Where(p => p.StockQuantity == 0)
-                .Select(p => new { 
-                    ProductName = p.Name, 
-                    Category = p.Category.Name,
+                .Select(p => new {
+                    ProductName = p.Name,
+                    Category = p.Category?.Name ?? "",
                     Brand = p.Brand
                 })
-                .ToListAsync();
+                .ToList();
 
-            // 3. Sản phẩm không bán được (không có đơn hàng trong 30 ngày gần nhất)
             var thirtyDaysAgo = today.AddDays(-30);
-            var productsWithRecentSales = await _context.OrderItems
-                .Include(oi => oi.Order)
-                .Where(oi => oi.Order.OrderDate >= thirtyDaysAgo && oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy")
+            var productsWithRecentSales = validOrderItems
+                .Where(oi => oi.Order.OrderDate >= thirtyDaysAgo)
                 .Select(oi => oi.ProductId)
                 .Distinct()
-                .ToListAsync();
+                .ToHashSet();
 
-            var productsWithoutSales = await _context.Products
+            var productsWithoutSales = allProducts
                 .Where(p => !productsWithRecentSales.Contains(p.Id))
-                .Select(p => new { 
-                    ProductId = p.Id, // Bổ sung dòng này
-                    ProductName = p.Name, 
+                .Select(p => new {
+                    ProductId = p.Id,
+                    ProductName = p.Name,
                     StockQuantity = p.StockQuantity,
-                    Category = p.Category.Name,
+                    Category = p.Category?.Name ?? "",
                     Brand = p.Brand,
                     Price = p.Price
                 })
                 .OrderBy(p => p.ProductName)
-                .ToListAsync();
+                .ToList();
 
-            // 4. Thống kê lượt xem sản phẩm
-            var totalViews = await _context.Products.SumAsync(p => p.ViewCount);
-            var topViewedProducts = await _context.Products
+            var totalViews = allProducts.Sum(p => p.ViewCount);
+            var topViewedProducts = allProducts
                 .OrderByDescending(p => p.ViewCount)
                 .Take(10)
-                .Select(p => new { 
-                    ProductName = p.Name, 
+                .Select(p => new {
+                    ProductName = p.Name,
                     ViewCount = p.ViewCount,
-                    Category = p.Category.Name,
+                    Category = p.Category?.Name ?? "",
                     Brand = p.Brand
                 })
-                .ToListAsync();
-            var averageViews = await _context.Products.AnyAsync() ? await _context.Products.AverageAsync(p => p.ViewCount) : 0;
+                .ToList();
+            var averageViews = allProducts.Any() ? allProducts.Average(p => p.ViewCount) : 0;
 
-            // 5. Thống kê tổng quan sản phẩm
-            var totalProducts = await _context.Products.CountAsync();
+            var totalProducts = allProducts.Count;
             var totalCategories = await _context.Categories.CountAsync();
-            var totalBrands = await _context.Products.Select(p => p.Brand).Distinct().CountAsync();
-            var totalStockValue = await _context.Products.SumAsync(p => p.StockQuantity * p.Price);
+            var totalBrands = allProducts.Select(p => p.Brand).Distinct().Count();
+            var totalStockValue = allProducts.Sum(p => p.StockQuantity * p.Price);
 
-            // 6. Thống kê giá trị tồn kho theo danh mục
-            var stockValueByCategory = await _context.Products
-                .Include(p => p.Category)
-                .GroupBy(p => new { p.Category.Id, p.Category.Name })
-                .Select(g => new { 
-                    CategoryId = g.Key.Id, 
-                    CategoryName = g.Key.Name, 
+            var stockValueByCategory = allProducts
+                .Where(p => p.Category != null)
+                .GroupBy(p => new { p.Category!.Id, p.Category.Name })
+                .Select(g => new {
+                    CategoryId = g.Key.Id,
+                    CategoryName = g.Key.Name,
                     TotalValue = g.Sum(p => p.StockQuantity * p.Price),
                     TotalProducts = g.Count(),
                     TotalStock = g.Sum(p => p.StockQuantity)
                 })
                 .OrderByDescending(g => g.TotalValue)
-                .ToListAsync();
+                .ToList();
 
-            // ========== THỐNG KÊ DOANH THU ==========
-            
-            // 1. Doanh thu tổng theo thời gian
-            var totalRevenue = await _context.Orders
-                .Where(o => o.Status != "Cancelled" && o.Status != "Hủy")
-                .SumAsync(o => o.TotalAmount);
+            var totalRevenue = validOrders.Sum(o => o.TotalAmount);
 
-            // Doanh thu theo ngày trong 30 ngày gần nhất
-            var revenueByDay = await _context.Orders
-                .Where(o => o.OrderDate >= fromDate && o.Status != "Cancelled" && o.Status != "Hủy")
+            var revenueByDay = validOrders
+                .Where(o => o.OrderDate >= fromDate)
                 .GroupBy(o => o.OrderDate.Date)
                 .Select(g => new { Date = g.Key, Revenue = g.Sum(x => x.TotalAmount) })
                 .OrderBy(g => g.Date)
-                .ToListAsync();
+                .ToList();
 
-            // Doanh thu theo tháng trong 12 tháng gần nhất
-            var revenueByMonth = await _context.Orders
-                .Where(o => o.OrderDate >= fromMonth && o.Status != "Cancelled" && o.Status != "Hủy")
+            var revenueByMonth = validOrders
+                .Where(o => o.OrderDate >= fromMonth)
                 .GroupBy(o => new { o.OrderDate.Year, o.OrderDate.Month })
                 .Select(g => new { Year = g.Key.Year, Month = g.Key.Month, Revenue = g.Sum(x => x.TotalAmount) })
                 .OrderBy(g => g.Year).ThenBy(g => g.Month)
-                .ToListAsync();
+                .ToList();
 
-            // Doanh thu theo năm (5 năm gần nhất)
-            var revenueByYear = await _context.Orders
-                .Where(o => o.OrderDate.Year >= fromYear && o.Status != "Cancelled" && o.Status != "Hủy")
+            var revenueByYear = validOrders
+                .Where(o => o.OrderDate.Year >= fromYear)
                 .GroupBy(o => o.OrderDate.Year)
                 .Select(g => new { Year = g.Key, Revenue = g.Sum(x => x.TotalAmount) })
                 .OrderBy(g => g.Year)
-                .ToListAsync();
+                .ToList();
 
-            // 2. Doanh thu theo sản phẩm
-            var revenueByProduct = await _context.OrderItems
-                .Include(oi => oi.Order)
-                .Include(oi => oi.Product)
-                .Where(oi => oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy")
-                .GroupBy(oi => new { oi.ProductId, oi.Product.Name, oi.Product.Brand })
-                .Select(g => new { 
-                    ProductId = g.Key.ProductId, 
-                    ProductName = g.Key.Name, 
-                    Brand = g.Key.Brand,
+            var revenueByProduct = bestSellingByRevenue;
+
+            var revenueByCategory = validOrderItems
+                .Where(oi => oi.Product.Category != null)
+                .GroupBy(oi => new { oi.Product.Category!.Id, oi.Product.Category.Name })
+                .Select(g => new {
+                    CategoryId = g.Key.Id,
+                    CategoryName = g.Key.Name,
                     TotalSold = g.Sum(x => x.Quantity),
                     TotalRevenue = g.Sum(x => x.Quantity * x.UnitPrice)
                 })
                 .OrderByDescending(g => g.TotalRevenue)
-                .Take(10)
-                .ToListAsync();
+                .ToList();
 
-            // 3. Doanh thu theo danh mục
-            var revenueByCategory = await _context.OrderItems
-                .Include(oi => oi.Order)
-                .Include(oi => oi.Product)
-                .ThenInclude(p => p.Category)
-                .Where(oi => oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy")
-                .GroupBy(oi => new { oi.Product.Category.Id, oi.Product.Category.Name })
-                .Select(g => new { 
-                    CategoryId = g.Key.Id, 
-                    CategoryName = g.Key.Name, 
+            var revenueByBrand = validOrderItems
+                .Where(oi => oi.Product.Brand != null)
+                .GroupBy(oi => oi.Product.Brand!)
+                .Select(g => new {
+                    Brand = g.Key,
                     TotalSold = g.Sum(x => x.Quantity),
                     TotalRevenue = g.Sum(x => x.Quantity * x.UnitPrice)
                 })
                 .OrderByDescending(g => g.TotalRevenue)
-                .ToListAsync();
+                .ToList();
 
-            // 4. Doanh thu theo thương hiệu
-            var revenueByBrand = await _context.OrderItems
-                .Include(oi => oi.Order)
-                .Include(oi => oi.Product)
-                .Where(oi => oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy" && oi.Product.Brand != null)
-                .GroupBy(oi => oi.Product.Brand)
-                .Select(g => new { 
-                    Brand = g.Key, 
-                    TotalSold = g.Sum(x => x.Quantity),
-                    TotalRevenue = g.Sum(x => x.Quantity * x.UnitPrice)
-                })
-                .OrderByDescending(g => g.TotalRevenue)
-                .ToListAsync();
-
-            // 5. Thống kê doanh thu theo tuần trong 12 tuần gần nhất
-            var fromWeek = today.AddDays(-84); // 12 tuần = 84 ngày
-            var ordersForWeek = await _context.Orders
-                .Where(o => o.OrderDate >= fromWeek && o.Status != "Cancelled" && o.Status != "Hủy")
-                .ToListAsync();
-            var revenueByWeek = ordersForWeek
+            var revenueByWeek = validOrders
+                .Where(o => o.OrderDate >= fromWeekStats)
                 .GroupBy(o => CultureInfo.CurrentCulture.Calendar.GetWeekOfYear(o.OrderDate, CalendarWeekRule.FirstDay, DayOfWeek.Monday))
                 .Select(g => new { Week = g.Key, Revenue = g.Sum(x => x.TotalAmount) })
                 .OrderBy(g => g.Week)
                 .ToList();
 
-            // 6. Thống kê doanh thu trung bình
-            var averageOrderValue = await _context.Orders
-                .Where(o => o.Status != "Cancelled" && o.Status != "Hủy")
-                .AnyAsync() ? await _context.Orders
-                .Where(o => o.Status != "Cancelled" && o.Status != "Hủy")
-                .AverageAsync(o => o.TotalAmount) : 0;
-
+            var averageOrderValue = validOrders.Any() ? validOrders.Average(o => o.TotalAmount) : 0;
             var averageDailyRevenue = revenueByDay.Any() ? revenueByDay.Average(r => r.Revenue) : 0;
             var averageMonthlyRevenue = revenueByMonth.Any() ? revenueByMonth.Average(r => r.Revenue) : 0;
 
-            // 7. Thống kê tăng trưởng doanh thu
             var currentMonth = today.Month;
             var currentYear = today.Year;
             var previousMonth = currentMonth == 1 ? 12 : currentMonth - 1;
             var previousYear = currentMonth == 1 ? currentYear - 1 : currentYear;
 
-            // Doanh thu tháng hiện tại
-            var currentMonthRevenue = await _context.Orders
-                .Where(o => o.OrderDate.Month == currentMonth && o.OrderDate.Year == currentYear 
-                           && o.Status != "Cancelled" && o.Status != "Hủy")
-                .SumAsync(o => o.TotalAmount);
+            var currentMonthRevenue = validOrders
+                .Where(o => o.OrderDate.Month == currentMonth && o.OrderDate.Year == currentYear)
+                .Sum(o => o.TotalAmount);
 
-            // Doanh thu tháng trước
-            var previousMonthRevenue = await _context.Orders
-                .Where(o => o.OrderDate.Month == previousMonth && o.OrderDate.Year == previousYear 
-                           && o.Status != "Cancelled" && o.Status != "Hủy")
-                .SumAsync(o => o.TotalAmount);
+            var previousMonthRevenue = validOrders
+                .Where(o => o.OrderDate.Month == previousMonth && o.OrderDate.Year == previousYear)
+                .Sum(o => o.TotalAmount);
 
-            // Tính phần trăm tăng trưởng tháng
-            var monthlyGrowthRate = previousMonthRevenue > 0 
-                ? ((currentMonthRevenue - previousMonthRevenue) / previousMonthRevenue) * 100 
+            var monthlyGrowthRate = previousMonthRevenue > 0
+                ? ((currentMonthRevenue - previousMonthRevenue) / previousMonthRevenue) * 100
                 : 0;
 
-            // Doanh thu tuần hiện tại (tuần này)
             var currentWeekStart = today.AddDays(-(int)today.DayOfWeek);
-            var currentWeekRevenue = await _context.Orders
-                .Where(o => o.OrderDate >= currentWeekStart && o.Status != "Cancelled" && o.Status != "Hủy")
-                .SumAsync(o => o.TotalAmount);
-
-            // Doanh thu tuần trước
+            var currentWeekRevenue = validOrders.Where(o => o.OrderDate >= currentWeekStart).Sum(o => o.TotalAmount);
             var previousWeekStart = currentWeekStart.AddDays(-7);
-            var previousWeekRevenue = await _context.Orders
-                .Where(o => o.OrderDate >= previousWeekStart && o.OrderDate < currentWeekStart 
-                           && o.Status != "Cancelled" && o.Status != "Hủy")
-                .SumAsync(o => o.TotalAmount);
-
-            // Tính phần trăm tăng trưởng tuần
-            var weeklyGrowthRate = previousWeekRevenue > 0 
-                ? ((currentWeekRevenue - previousWeekRevenue) / previousWeekRevenue) * 100 
+            var previousWeekRevenue = validOrders.Where(o => o.OrderDate >= previousWeekStart && o.OrderDate < currentWeekStart).Sum(o => o.TotalAmount);
+            var weeklyGrowthRate = previousWeekRevenue > 0
+                ? ((currentWeekRevenue - previousWeekRevenue) / previousWeekRevenue) * 100
                 : 0;
 
-            // 8. Thống kê doanh thu theo từng mốc thời gian (tổng hợp)
             var revenueSummary = new
             {
-                Today = await _context.Orders
-                    .Where(o => o.OrderDate.Date == today.Date && o.Status != "Cancelled" && o.Status != "Hủy")
-                    .SumAsync(o => o.TotalAmount),
+                Today = validOrders.Where(o => o.OrderDate.Date == today.Date).Sum(o => o.TotalAmount),
                 ThisWeek = currentWeekRevenue,
                 ThisMonth = currentMonthRevenue,
-                ThisYear = await _context.Orders
-                    .Where(o => o.OrderDate.Year == currentYear && o.Status != "Cancelled" && o.Status != "Hủy")
-                    .SumAsync(o => o.TotalAmount),
+                ThisYear = validOrders.Where(o => o.OrderDate.Year == currentYear).Sum(o => o.TotalAmount),
                 PreviousWeek = previousWeekRevenue,
                 PreviousMonth = previousMonthRevenue,
-                PreviousYear = await _context.Orders
-                    .Where(o => o.OrderDate.Year == previousYear && o.Status != "Cancelled" && o.Status != "Hủy")
-                    .SumAsync(o => o.TotalAmount)
+                PreviousYear = validOrders.Where(o => o.OrderDate.Year == previousYear).Sum(o => o.TotalAmount)
             };
 
-            // 9. Thống kê doanh thu theo thương hiệu chi tiết (tất cả, không chỉ top)
-            var allRevenueByBrand = await _context.OrderItems
-                .Include(oi => oi.Order)
-                .Include(oi => oi.Product)
-                .Where(oi => oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy" && oi.Product.Brand != null)
-                .GroupBy(oi => oi.Product.Brand)
-                .Select(g => new { 
-                    Brand = g.Key, 
+            var allRevenueByBrand = validOrderItems
+                .Where(oi => oi.Product.Brand != null)
+                .GroupBy(oi => oi.Product.Brand!)
+                .Select(g => new {
+                    Brand = g.Key,
                     TotalSold = g.Sum(x => x.Quantity),
                     TotalRevenue = g.Sum(x => x.Quantity * x.UnitPrice),
                     AveragePrice = g.Average(x => x.UnitPrice),
                     OrderCount = g.Select(x => x.OrderId).Distinct().Count()
                 })
                 .OrderByDescending(g => g.TotalRevenue)
-                .ToListAsync();
+                .ToList();
 
-            // 10. Thống kê doanh thu theo danh mục chi tiết (tất cả, không chỉ top)
-            var allRevenueByCategory = await _context.OrderItems
-                .Include(oi => oi.Order)
-                .Include(oi => oi.Product)
-                .ThenInclude(p => p.Category)
-                .Where(oi => oi.Order.Status != "Cancelled" && oi.Order.Status != "Hủy")
-                .GroupBy(oi => new { oi.Product.Category.Id, oi.Product.Category.Name })
-                .Select(g => new { 
-                    CategoryId = g.Key.Id, 
-                    CategoryName = g.Key.Name, 
+            var allRevenueByCategory = validOrderItems
+                .Where(oi => oi.Product.Category != null)
+                .GroupBy(oi => new { oi.Product.Category!.Id, oi.Product.Category.Name })
+                .Select(g => new {
+                    CategoryId = g.Key.Id,
+                    CategoryName = g.Key.Name,
                     TotalSold = g.Sum(x => x.Quantity),
                     TotalRevenue = g.Sum(x => x.Quantity * x.UnitPrice),
                     AveragePrice = g.Average(x => x.UnitPrice),
@@ -431,7 +342,7 @@ namespace PhoneStore.Areas.Admin.Controllers
                     ProductCount = g.Select(x => x.ProductId).Distinct().Count()
                 })
                 .OrderByDescending(g => g.TotalRevenue)
-                .ToListAsync();
+                .ToList();
 
             ViewBag.OrdersByDay = ordersByDay;
             ViewBag.OrdersByMonth = ordersByMonth;
@@ -444,19 +355,14 @@ namespace PhoneStore.Areas.Admin.Controllers
             ViewBag.TotalOrders = totalOrders;
             ViewBag.CancelledOrders = cancelledOrders;
             ViewBag.ActiveOrders = activeOrders;
-
-            // Thống kê đơn hàng chi tiết
             ViewBag.OrdersByStatus = ordersByStatus;
             ViewBag.CompletionRate = completionRate;
             ViewBag.DeliveredOrders = deliveredOrders;
             ViewBag.OrdersByWeek = ordersByWeek;
             ViewBag.CancelReasons = cancelReasons;
-
             ViewBag.TotalViews = totalViews;
             ViewBag.TopViewedProducts = topViewedProducts;
             ViewBag.AverageViews = averageViews;
-
-            // Thống kê sản phẩm chi tiết
             ViewBag.BestSellingByQuantity = bestSellingByQuantity;
             ViewBag.BestSellingByRevenue = bestSellingByRevenue;
             ViewBag.LowStockProducts = lowStockProducts;
@@ -467,8 +373,6 @@ namespace PhoneStore.Areas.Admin.Controllers
             ViewBag.TotalBrands = totalBrands;
             ViewBag.TotalStockValue = totalStockValue;
             ViewBag.StockValueByCategory = stockValueByCategory;
-
-            // Thống kê doanh thu
             ViewBag.TotalRevenue = totalRevenue;
             ViewBag.RevenueByDay = revenueByDay;
             ViewBag.RevenueByMonth = revenueByMonth;
@@ -480,8 +384,6 @@ namespace PhoneStore.Areas.Admin.Controllers
             ViewBag.AverageOrderValue = averageOrderValue;
             ViewBag.AverageDailyRevenue = averageDailyRevenue;
             ViewBag.AverageMonthlyRevenue = averageMonthlyRevenue;
-            
-            // Thống kê tăng trưởng doanh thu
             ViewBag.CurrentMonthRevenue = currentMonthRevenue;
             ViewBag.PreviousMonthRevenue = previousMonthRevenue;
             ViewBag.MonthlyGrowthRate = monthlyGrowthRate;
@@ -495,23 +397,18 @@ namespace PhoneStore.Areas.Admin.Controllers
             return View();
         }
 
-        // Action lập phiếu nhập hàng cho sản phẩm sắp hết
         [HttpPost]
         public async Task<IActionResult> CreatePurchaseOrder(int productId)
         {
             var product = await _context.Products.FindAsync(productId);
-            if (product == null)
-            {
-                return NotFound();
-            }
+            if (product == null) return NotFound();
 
-            // Tạo phiếu nhập hàng đơn giản (có thể mở rộng thành form chi tiết nếu muốn)
             var purchaseOrder = new PurchaseOrder
             {
                 OrderCode = $"PO-{DateTime.Now:yyyyMMddHHmmss}-{productId}",
                 Supplier = "",
                 PurchaseDate = DateTime.Now,
-                TotalAmount = product.Price * 10, // Mặc định nhập 10 sản phẩm, có thể sửa lại
+                TotalAmount = product.Price * 10,
                 Status = "Pending",
                 CreatedBy = User.Identity?.Name ?? "admin",
                 CreatedAt = DateTime.Now,
@@ -520,7 +417,7 @@ namespace PhoneStore.Areas.Admin.Controllers
                     new PurchaseOrderItem
                     {
                         ProductId = productId,
-                        QuantityOrdered = 10, // Mặc định nhập 10 sản phẩm
+                        QuantityOrdered = 10,
                         UnitCost = product.Price
                     }
                 }
@@ -528,8 +425,8 @@ namespace PhoneStore.Areas.Admin.Controllers
             _context.PurchaseOrders.Add(purchaseOrder);
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = $"Đã lập phiếu nhập hàng cho sản phẩm '{product.Name}'. <a href='/WarehouseStaff/PurchaseOrder/Index' target='_blank'>Xem danh sách phiếu nhập kho</a>";
+            TempData["SuccessMessage"] = $"Đã lập phiếu nhập hàng cho sản phẩm '{product.Name}'.";
             return RedirectToAction("Index");
         }
     }
-} 
+}

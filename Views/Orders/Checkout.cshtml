@@ -19,35 +19,40 @@
                     {
                         <div class="alert alert-danger">@ViewBag.OrderError</div>
                     }
-                    <form asp-controller="Orders" asp-action="Checkout" method="post">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div asp-validation-summary="All" class="alert alert-danger py-2 small"></div>
+                    }
+                    <form id="checkoutForm" asp-controller="Orders" asp-action="Checkout" method="post">
+                        @Html.AntiForgeryToken()
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="CustomerName" class="form-label">Họ và tên *</label>
-                                <input type="text" class="form-control" id="CustomerName" name="CustomerName" required value="@(ViewBag.CustomerName != null ? ViewBag.CustomerName : "")">
+                                <input type="text" class="form-control" id="CustomerName" name="CustomerName" required value="@(!string.IsNullOrEmpty(Model?.CustomerName) ? Model.CustomerName : (ViewBag.CustomerName ?? ""))">
                                 <span class="text-danger field-validation-error" data-valmsg-for="CustomerName"></span>
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label for="PhoneNumber" class="form-label">Số điện thoại *</label>
-                                <input type="tel" class="form-control" id="PhoneNumber" name="PhoneNumber" required value="@(ViewBag.PhoneNumber != null ? ViewBag.PhoneNumber : "")">
+                                <input type="tel" class="form-control" id="PhoneNumber" name="PhoneNumber" required value="@(!string.IsNullOrEmpty(Model?.PhoneNumber) ? Model.PhoneNumber : (ViewBag.PhoneNumber ?? ""))">
                                 <span class="text-danger field-validation-error" data-valmsg-for="PhoneNumber"></span>
                             </div>
                         </div>
                         
                         <div class="mb-3">
                             <label for="Email" class="form-label">Email</label>
-                            <input type="email" class="form-control" id="Email" name="Email" value="@(ViewBag.Email != null ? ViewBag.Email : "")">
+                            <input type="email" class="form-control" id="Email" name="Email" value="@(!string.IsNullOrEmpty(Model?.Email) ? Model.Email : (ViewBag.Email ?? ""))">
                             <span class="text-danger field-validation-error" data-valmsg-for="Email"></span>
                         </div>
                         
                         <div class="mb-3">
                             <label for="ShippingAddress" class="form-label">Địa chỉ giao hàng *</label>
-                            <textarea class="form-control" id="ShippingAddress" name="ShippingAddress" rows="3" required placeholder="Ví dụ: 123 Đường ABC, Phường XYZ, Quận 1, TP.HCM">@(ViewBag.ShippingAddress != null ? ViewBag.ShippingAddress : "")</textarea>
+                            <textarea class="form-control" id="ShippingAddress" name="ShippingAddress" rows="3" required placeholder="Ví dụ: 123 Đường ABC, Phường XYZ, Quận 1, TP.HCM">@(!string.IsNullOrEmpty(Model?.ShippingAddress) ? Model.ShippingAddress : (ViewBag.ShippingAddress ?? ""))</textarea>
                             <span class="text-danger field-validation-error" data-valmsg-for="ShippingAddress"></span>
                         </div>
                         
                         <div class="mb-3">
                             <label for="Notes" class="form-label">Ghi chú</label>
-                            <textarea class="form-control" id="Notes" name="Notes" rows="2" placeholder="Ghi chú về đơn hàng (không bắt buộc)">@(ViewBag.Notes != null ? ViewBag.Notes : "")</textarea>
+                            <textarea class="form-control" id="Notes" name="Notes" rows="2" placeholder="Ghi chú về đơn hàng (không bắt buộc)">@(!string.IsNullOrEmpty(Model?.Notes) ? Model.Notes : (ViewBag.Notes ?? ""))</textarea>
                             <span class="text-danger field-validation-error" data-valmsg-for="Notes"></span>
                         </div>
 
@@ -179,7 +184,8 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const form = document.querySelector('form');
+    const form = document.getElementById('checkoutForm');
+    if (!form) return;
     const submitBtn = form.querySelector('button[type="submit"]');
     
     form.addEventListener('submit', function(e) {
@@ -198,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!isValid) {
             e.preventDefault();
             alert('Vui lòng điền đầy đủ thông tin bắt buộc');
-        } else {
+        } else if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang xử lý...';
         }

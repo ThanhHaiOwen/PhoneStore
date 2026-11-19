@@ -1,109 +1,197 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isAdmin = User.IsInRole("Admin");
+    var userEmail = User.Identity?.Name ?? "admin@phonestore.com";
+    var userInitial = !string.IsNullOrEmpty(userEmail) ? userEmail.Substring(0, 1).ToUpperInvariant() : "A";
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PhoneStore Admin</title>
+    <title>@ViewData["Title"] — PhoneStore Quản trị</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="Admin" asp-controller="Admin" asp-action="Index">
-                    <i class="fas fa-cog me-2"></i>PhoneStore Admin
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Admin" asp-action="Index">
-                                <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+<body class="adm-body">
+    <div class="adm-backdrop" id="admBackdrop"></div>
+
+    <div class="adm-shell">
+        <!-- Fixed Clean Left Sidebar -->
+        <aside class="adm-sidebar" id="admSidebar">
+            <a class="adm-brand" asp-area="Admin" asp-controller="Admin" asp-action="Index">
+                <div class="adm-brand-left">
+                    <span class="adm-brand-mark"><i class="fab fa-apple"></i></span>
+                    <div>
+                        <div class="adm-brand-title">PhoneStore</div>
+                        <div class="adm-brand-sub">Hệ thống quản trị</div>
+                    </div>
+                </div>
+            </a>
+
+            <nav class="adm-nav-scroll">
+                <div class="adm-nav-group">
+                    <div class="adm-nav-label">Tổng quan</div>
+                    <ul class="adm-nav-list">
+                        <li>
+                            <a class="adm-nav-link @(currentController == "Admin" && currentAction == "Index" ? "active" : "")"
+                               asp-area="Admin" asp-controller="Admin" asp-action="Index">
+                                <i class="fas fa-chart-pie"></i>
+                                <span>Bảng điều khiển</span>
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Admin" asp-action="Products">
-                                <i class="fas fa-mobile-alt me-1"></i>Sản phẩm
+                        <li>
+                            <a class="adm-nav-link @(currentController == "Statistics" ? "active" : "")"
+                               asp-area="Admin" asp-controller="Statistics" asp-action="Index">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Báo cáo &amp; Thống kê</span>
                             </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Admin" asp-action="Orders">
-                                <i class="fas fa-shopping-cart me-1"></i>Đơn hàng
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Admin" asp-action="Categories">
-                                <i class="fas fa-tags me-1"></i>Danh mục
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Inventory" asp-action="Index">
-                                <i class="fas fa-warehouse me-1"></i>Quản lý kho
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Statistics" asp-action="Index">
-                                <i class="fas fa-chart-bar me-1"></i>Thống kê
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Review" asp-action="Index">
-                                <i class="fas fa-star me-1"></i>Quản lý đánh giá
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Vouchers" asp-action="Index">
-                                <i class="fas fa-ticket-alt me-1"></i>Quản lý Voucher
-                            </a>
-                        </li>
-                    </ul>
-                    <ul class="navbar-nav">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="Admin" asp-controller="Admin" asp-action="Index">
-                                <i class="fas fa-home me-1"></i>Về trang chủ
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-link nav-link">
-                                    <i class="fas fa-sign-out-alt me-1"></i>Đăng xuất
-                                </button>
-                            </form>
                         </li>
                     </ul>
                 </div>
+
+                <div class="adm-nav-group">
+                    <div class="adm-nav-label">Bán hàng</div>
+                    <ul class="adm-nav-list">
+                        <li>
+                            <a class="adm-nav-link @(currentController == "Admin" && currentAction == "Orders" ? "active" : "")"
+                               asp-area="Admin" asp-controller="Admin" asp-action="Orders">
+                                <i class="fas fa-receipt"></i>
+                                <span>Đơn hàng</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="adm-nav-link @(currentController == "Admin" && (currentAction == "Products" || currentAction == "CreateProduct" || currentAction == "EditProduct") ? "active" : "")"
+                               asp-area="Admin" asp-controller="Admin" asp-action="Products">
+                                <i class="fas fa-box-open"></i>
+                                <span>Sản phẩm</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="adm-nav-link @(currentController == "Admin" && (currentAction == "Categories" || currentAction == "CreateCategory" || currentAction == "EditCategory") ? "active" : "")"
+                               asp-area="Admin" asp-controller="Admin" asp-action="Categories">
+                                <i class="fas fa-folder-tree"></i>
+                                <span>Danh mục</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="adm-nav-group">
+                    <div class="adm-nav-label">Vận hành &amp; Khuyến mãi</div>
+                    <ul class="adm-nav-list">
+                        <li>
+                            <a class="adm-nav-link @(currentController == "Inventory" ? "active" : "")"
+                               asp-area="Admin" asp-controller="Inventory" asp-action="Index">
+                                <i class="fas fa-warehouse"></i>
+                                <span>Quản lý kho</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="adm-nav-link @(currentController == "Vouchers" ? "active" : "")"
+                               asp-area="Admin" asp-controller="Vouchers" asp-action="Index">
+                                <i class="fas fa-ticket-alt"></i>
+                                <span>Mã giảm giá</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="adm-nav-link @(currentController == "Review" ? "active" : "")"
+                               asp-area="Admin" asp-controller="Review" asp-action="Index">
+                                <i class="fas fa-star-half-alt"></i>
+                                <span>Đánh giá khách hàng</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <div class="adm-sidebar-footer">
+                <div class="adm-user-box">
+                    <span class="adm-user-avatar">@userInitial</span>
+                    <div class="min-w-0">
+                        <div class="adm-user-name" title="@userEmail">@userEmail</div>
+                        <div class="adm-user-role">@(isAdmin ? "Quản trị viên" : "Nhân viên kho")</div>
+                    </div>
+                </div>
+                <div class="d-grid gap-1">
+                    <a class="adm-btn adm-btn-sm" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>Xem cửa hàng</span>
+                    </a>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-grid">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="adm-btn adm-btn-sm text-danger">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Đăng xuất</span>
+                        </button>
+                    </form>
+                </div>
             </div>
-        </nav>
-    </header>
-    <div class="container-fluid">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="adm-main">
+            <header class="adm-topbar">
+                <div class="adm-topbar-left">
+                    <button type="button" class="adm-btn adm-btn-sm d-lg-none" id="admMenuToggle" aria-label="Mở menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="adm-breadcrumb">
+                        <span>Quản trị</span>
+                        <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
+                        <span class="adm-breadcrumb-current">@(ViewData["Title"] ?? "Bảng điều khiển")</span>
+                    </div>
+                </div>
+
+                <div class="adm-topbar-actions">
+                    <a class="adm-btn adm-btn-sm d-none d-sm-inline-flex" asp-area="" asp-controller="Home" asp-action="Index">
+                        <i class="fas fa-store"></i>
+                        <span>Cửa hàng</span>
+                    </a>
+                    @if (isAdmin)
+                    {
+                        <a class="adm-btn adm-btn-primary adm-btn-sm" asp-area="Admin" asp-controller="Admin" asp-action="CreateProduct">
+                            <i class="fas fa-plus"></i>
+                            <span>Thêm sản phẩm</span>
+                        </a>
+                    }
+                </div>
+            </header>
+
+            <main class="adm-content" role="main">
+                @RenderBody()
+            </main>
+
+            <footer class="adm-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span>&copy; @DateTime.Now.Year PhoneStore — Apple Authorized Reseller</span>
+                <span>Hệ thống quản lý bán hàng nội bộ</span>
+            </footer>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2024 - PhoneStore Admin Panel
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
-        $(document).ready(function() {
-            // Debug logout form
-            $('form[asp-action="Logout"]').on('submit', function(e) {
-                console.log('Logout form submitted');
-                // Không prevent default để form submit bình thường
+        (function () {
+            const toggle = document.getElementById('admMenuToggle');
+            const sidebar = document.getElementById('admSidebar');
+            const backdrop = document.getElementById('admBackdrop');
+            function closeNav() {
+                sidebar?.classList.remove('open');
+                backdrop?.classList.remove('show');
+            }
+            toggle?.addEventListener('click', function () {
+                sidebar?.classList.toggle('open');
+                backdrop?.classList.toggle('show');
             });
-        });
+            backdrop?.addEventListener('click', closeNav);
+        })();
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-</html> 
+</html>

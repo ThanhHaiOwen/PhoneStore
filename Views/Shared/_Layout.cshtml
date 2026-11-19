@@ -1,303 +1,329 @@
-﻿@inject IViewLocalizer Localizer
+@inject IViewLocalizer Localizer
 <!DOCTYPE html>
-<html lang="@System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName" data-theme="@ViewBag.Theme ?? "light"">
+<html lang="vi" data-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PhoneStore - @Localizer["PhoneStore"]</title>
+    <title>@ViewData["Title"] - PhoneStore | Apple Authorized Reseller</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/lucky-wheel.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/PhoneStore.styles.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/lucky-wheel.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <!-- Top Bar -->
-        <div class="bg-primary text-white py-2">
-            <div class="container">
-                <div class="row align-items-center">
-                    <div class="col-md-6">
-                        <small><i class="fas fa-phone me-2"></i>@Localizer["Hotline"] | <i class="fas fa-envelope me-2"></i>@Localizer["Email"]</small>
-                    </div>
-                    <div class="col-md-6 text-end">
-                        <small><i class="fas fa-truck me-2"></i>@Localizer["FreeShipping"]</small>
-                    </div>
-                </div>
-            </div>
-        </div>
+    @Html.AntiForgeryToken()
 
-        <!-- Main Navigation -->
-        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
-            <div class="container">
-                <!-- Logo -->
-                <a class="navbar-brand fw-bold fs-3 text-primary" asp-controller="Home" asp-action="Index">
-                    <i class="fas fa-mobile-alt me-2"></i>@Localizer["PhoneStore"]
+    <!-- TOPZONE SINGLE-TIER BLACK HEADER (#101010) -->
+    <header class="tz-header">
+        <div class="tz-container tz-header-inner">
+            <!-- Mobile Menu Button -->
+            <button class="tz-icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileAppleMenu" aria-label="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <!-- Brand Logo + Apple AAR -->
+            <a class="tz-brand" asp-controller="Home" asp-action="Index">
+                <span class="tz-brand-name">Phone<span class="tz-dot">Store</span></span>
+                <span class="tz-brand-divider d-none d-sm-inline-block"></span>
+                <span class="tz-aar-badge d-none d-sm-inline-flex">
+                    <i class="fab fa-apple"></i>
+                    <span class="tz-aar-text">
+                        <span>Authorized</span>
+                        <span>Reseller</span>
+                    </span>
+                </span>
+            </a>
+
+            <!-- Center Apple Ecosystem Navigation (Desktop) -->
+            <nav class="d-none d-lg-flex h-100 align-items-center">
+                <ul class="tz-nav">
+                    @await Component.InvokeAsync("CategoryMenu")
+                    <li class="tz-nav-item">
+                        <a class="tz-nav-link" asp-controller="LuckyWheel" asp-action="Index">
+                            <i class="fas fa-gift me-1 text-warning"></i>Ưu đãi
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Right Minimal Icon Actions -->
+            <div class="tz-actions">
+                <button type="button" class="tz-icon-btn" id="openSearchOverlay" aria-label="Tìm kiếm" title="Tìm kiếm sản phẩm Apple">
+                    <i class="fas fa-search"></i>
+                </button>
+
+                <a class="tz-icon-btn" asp-controller="Cart" asp-action="Index" title="Giỏ hàng">
+                    <i class="fas fa-shopping-bag"></i>
+                    @await Component.InvokeAsync("CartBadge")
                 </a>
 
-                <!-- Search Bar -->
-                <div class="d-none d-lg-flex flex-grow-1 mx-4">
-                    <form class="d-flex w-100" asp-controller="Products" asp-action="Index" method="get">
-                        <div class="input-group">
-                            <input class="form-control" type="search" name="searchString" id="searchBox" autocomplete="off" placeholder="@Localizer["SearchPlaceholder"]" aria-label="Search">
-                            <button class="btn btn-primary" type="submit">
-                                <i class="fas fa-search"></i>
-                            </button>
-                            <div id="search-suggestions" class="position-absolute bg-white border rounded shadow-sm w-100" style="z-index:1000;top:100%;left:0;display:none;"></div>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Right Navigation -->
-                <div class="navbar-nav ms-auto align-items-center">
-                    <!-- Theme Toggle -->
-                    <div class="nav-item me-3">
-                        <button id="theme-toggle" class="btn btn-link nav-link p-2" aria-label="Toggle theme">
-                            🌙
-                        </button>
-                    </div>
-                    
-                    <!-- Language Selector -->
-                    <div class="nav-item me-3">
-                        @{
-                            var currentCulture = System.Threading.Thread.CurrentThread.CurrentUICulture.Name;
-                        }
-                        <select id="languageSelector" class="form-select form-select-sm" style="width: auto;">
-                            @if (currentCulture == "en-US")
-                            {
-                                <option value="en-US" selected>English</option>
-                                <option value="vi-VN">Tiếng Việt</option>
-                            }
-                            else
-                            {
-                                <option value="en-US">English</option>
-                                <option value="vi-VN" selected>Tiếng Việt</option>
-                            }
-                        </select>
-                    </div>
-                    
-                    <!-- User Account -->
-                    <partial name="_LoginPartial" />
-                    
-                    <!-- Cart -->
-                    <a class="nav-link position-relative me-3" asp-controller="Cart" asp-action="Index">
-                        <i class="fas fa-shopping-cart fa-lg"></i>
-                        @await Component.InvokeAsync("CartBadge")
-                    </a>
-                </div>
+                <partial name="_LoginPartial" />
             </div>
-        </nav>
-
-        <!-- Category Navigation -->
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <div class="container">
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#categoryNavbar">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                
-                <div class="collapse navbar-collapse" id="categoryNavbar">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Index">
-                                <i class="fas fa-home me-1"></i>@Localizer["Home"]
-                            </a>
-                        </li>
-                        
-                        @{
-                            var categories = await Component.InvokeAsync("CategoryMenu");
-                        }
-                        @categories
-                        
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="About">
-                                <i class="fas fa-info-circle me-1"></i>@Localizer["About"]
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Contact">
-                                <i class="fas fa-envelope me-1"></i>@Localizer["Contact"]
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="LuckyWheel" asp-action="Index">
-                                <i class="fas fa-dice me-1"></i>Quay May Mắn
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/Vouchers/MyVouchers">
-                                @Localizer["MyVouchers"]
-                                @using PhoneStore.Services
-                                @inject IVoucherService VoucherService
-                                @{
-                                    var userId = User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-                                    int voucherCount = 0;
-                                    if (!string.IsNullOrEmpty(userId))
-                                    {
-                                        voucherCount = await VoucherService.CountUserUnredeemedAsync(userId);
-                                    }
-                                }
-                                @if (voucherCount > 0)
-                                {
-                                    <span class="badge bg-danger">@voucherCount</span>
-                                }
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
+        </div>
     </header>
 
+    <!-- TOPZONE FULLSCREEN SEARCH OVERLAY -->
+    <div class="tz-search-overlay" id="tzSearchOverlay">
+        <div class="tz-search-box-wrap">
+            <form asp-controller="Products" asp-action="Index" method="get" id="tzSearchForm">
+                <div class="tz-search-input-group">
+                    <i class="fas fa-search text-muted"></i>
+                    <input type="search" name="searchString" id="searchBox" autocomplete="off" placeholder="Tìm iPhone 16 Pro Max, MacBook Air M3, AirPods Pro..." />
+                    <button type="button" class="btn-close" id="closeSearchOverlay" aria-label="Đóng"></button>
+                </div>
+            </form>
+            <div id="search-suggestions" class="tz-search-suggestions"></div>
+            <div class="mt-3 d-flex flex-wrap gap-2 justify-content-center">
+                <a href="/Products?searchString=iPhone%2016" class="tz-series-pill small">iPhone 16 Pro Max</a>
+                <a href="/Products?searchString=MacBook" class="tz-series-pill small">MacBook Air M3</a>
+                <a href="/Products?searchString=iPad" class="tz-series-pill small">iPad Pro M4</a>
+                <a href="/Products?searchString=Watch" class="tz-series-pill small">Apple Watch Series 10</a>
+                <a href="/Products?searchString=AirPods" class="tz-series-pill small">AirPods Pro 2</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE OFFCANVAS APPLE MENU -->
+    <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="mobileAppleMenu" style="background-color: #101010 !important; max-width: 300px;">
+        <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+            <span class="tz-brand-name">Phone<span class="tz-dot">Store</span> <i class="fab fa-apple ms-1"></i></span>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body p-3">
+            <div class="d-grid gap-2">
+                <a href="/Products?categoryId=1" class="btn btn-dark text-start py-2 px-3 rounded-3"><i class="fas fa-mobile-alt me-2 text-muted"></i>iPhone</a>
+                <a href="/Products?categoryId=2" class="btn btn-dark text-start py-2 px-3 rounded-3"><i class="fas fa-laptop me-2 text-muted"></i>Mac</a>
+                <a href="/Products?categoryId=3" class="btn btn-dark text-start py-2 px-3 rounded-3"><i class="fas fa-tablet-alt me-2 text-muted"></i>iPad</a>
+                <a href="/Products?categoryId=4" class="btn btn-dark text-start py-2 px-3 rounded-3"><i class="fas fa-clock me-2 text-muted"></i>Watch</a>
+                <a href="/Products?categoryId=5" class="btn btn-dark text-start py-2 px-3 rounded-3"><i class="fas fa-headphones me-2 text-muted"></i>Tai nghe, Loa</a>
+                <a href="/Products?categoryId=6" class="btn btn-dark text-start py-2 px-3 rounded-3"><i class="fas fa-plug me-2 text-muted"></i>Phụ kiện Apple</a>
+                <hr class="border-secondary opacity-25 my-2" />
+                <a asp-controller="LuckyWheel" asp-action="Index" class="btn btn-dark text-start py-2 px-3 rounded-3 text-warning"><i class="fas fa-gift me-2"></i>Vòng quay Ưu đãi</a>
+                <a href="/Vouchers/MyVouchers" class="btn btn-dark text-start py-2 px-3 rounded-3"><i class="fas fa-ticket-alt me-2 text-muted"></i>Kho Voucher</a>
+                <a asp-controller="Home" asp-action="About" class="btn btn-dark text-start py-2 px-3 rounded-3"><i class="fas fa-info-circle me-2 text-muted"></i>Về PhoneStore</a>
+                <a asp-controller="Home" asp-action="Contact" class="btn btn-dark text-start py-2 px-3 rounded-3"><i class="fas fa-phone-alt me-2 text-muted"></i>Liên hệ hỗ trợ</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
     <main role="main">
-        @Html.AntiForgeryToken()
         @RenderBody()
     </main>
 
-    <footer class="bg-dark text-white py-5 mt-5">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-3 col-md-6 mb-4">
-                    <h5 class="mb-3">
-                        <i class="fas fa-mobile-alt me-2"></i>@Localizer["PhoneStore"]
-                    </h5>
-                    <p class="text-muted">@Localizer["PhoneStoreDescription"]</p>
-                    <div class="d-flex gap-2">
-                        <a href="#" class="text-white"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" class="text-white"><i class="fab fa-instagram"></i></a>
-                        <a href="#" class="text-white"><i class="fab fa-youtube"></i></a>
-                        <a href="#" class="text-white"><i class="fab fa-tiktok"></i></a>
-                    </div>
+    <!-- TOPZONE DEEP BLACK FOOTER (#101010) -->
+    <footer class="tz-footer">
+        <div class="tz-container">
+            <!-- Brand Header Row in Footer -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pb-4 mb-4 border-bottom border-secondary border-opacity-25">
+                <a class="tz-brand" asp-controller="Home" asp-action="Index">
+                    <span class="tz-brand-name fs-4">Phone<span class="tz-dot">Store</span></span>
+                    <span class="tz-brand-divider"></span>
+                    <span class="tz-aar-badge">
+                        <i class="fab fa-apple"></i>
+                        <span class="tz-aar-text">
+                            <span>Authorized</span>
+                            <span>Reseller</span>
+                        </span>
+                    </span>
+                </a>
+                <div class="d-flex gap-2">
+                    <a href="#" class="tz-social-btn" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="tz-social-btn" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="#" class="tz-social-btn" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="tz-social-btn" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
                 </div>
-                
-                <div class="col-lg-3 col-md-6 mb-4">
-                    <h6 class="mb-3">@Localizer["Products"]</h6>
-                    <ul class="list-unstyled">
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["ApplePhones"]</a></li>
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["SamsungPhones"]</a></li>
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["XiaomiPhones"]</a></li>
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["Tablets"]</a></li>
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["Accessories"]</a></li>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6">
+                    <h6>Tổng đài hỗ trợ miễn phí</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2">Mua hàng: <strong class="text-white">1900.9696.42</strong> (8:00 - 21:30)</li>
+                        <li class="mb-2">Khiếu nại: <strong class="text-white">1900.9868.43</strong> (8:00 - 21:30)</li>
+                        <li class="mb-2">Bảo hành Apple: <strong class="text-white">1900.8888.66</strong> (8:00 - 21:00)</li>
+                        <li>Email: <span class="text-white">support@phonestore.vn</span></li>
                     </ul>
                 </div>
-                
-                <div class="col-lg-3 col-md-6 mb-4">
-                    <h6 class="mb-3">@Localizer["Support"]</h6>
-                    <ul class="list-unstyled">
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["WarrantyPolicy"]</a></li>
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["PurchaseGuide"]</a></li>
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["ReturnPolicy"]</a></li>
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["FAQ"]</a></li>
-                        <li><a href="#" class="text-muted text-decoration-none">@Localizer["Contact"]</a></li>
+
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h6>Hệ sinh thái Apple</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="/Products?categoryId=1" class="tz-footer-link">iPhone chính hãng VN/A</a></li>
+                        <li><a href="/Products?categoryId=2" class="tz-footer-link">MacBook Air / Pro / iMac</a></li>
+                        <li><a href="/Products?categoryId=3" class="tz-footer-link">iPad Pro / iPad Air</a></li>
+                        <li><a href="/Products?categoryId=4" class="tz-footer-link">Apple Watch Series 10 / Ultra 2</a></li>
+                        <li><a href="/Products?categoryId=5" class="tz-footer-link">AirPods & Âm thanh</a></li>
+                        <li><a href="/Products?categoryId=6" class="tz-footer-link">Phụ kiện MagSafe chính hãng</a></li>
                     </ul>
                 </div>
-                
-                <div class="col-lg-3 col-md-6 mb-4">
-                    <h6 class="mb-3">@Localizer["ContactInfo"]</h6>
-                    <ul class="list-unstyled text-muted">
-                        <li><i class="fas fa-map-marker-alt me-2"></i>@Localizer["Address"]</li>
-                        <li><i class="fas fa-phone me-2"></i>1900-xxxx</li>
-                        <li><i class="fas fa-envelope me-2"></i>info@phonestore.vn</li>
-                        <li><i class="fas fa-clock me-2"></i>@Localizer["WorkingHours"]</li>
+
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h6>Chính sách chuẩn AAR</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a asp-controller="Home" asp-action="About" class="tz-footer-link">Giới thiệu PhoneStore</a></li>
+                        <li><a href="#" class="tz-footer-link">Chính sách bảo hành Apple Care</a></li>
+                        <li><a href="#" class="tz-footer-link">Chính sách đổi trả 30 ngày</a></li>
+                        <li><a href="#" class="tz-footer-link">Hướng dẫn mua trả góp 0%</a></li>
+                        <li><a asp-controller="Home" asp-action="Privacy" class="tz-footer-link">Bảo mật thông tin khách hàng</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6>Dịch vụ & Tiện ích</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a asp-controller="Orders" asp-action="MyOrders" class="tz-footer-link">Tra cứu đơn hàng</a></li>
+                        <li><a asp-controller="LuckyWheel" asp-action="Index" class="tz-footer-link">Vòng quay săn Voucher Apple</a></li>
+                        <li><a href="/Vouchers/MyVouchers" class="tz-footer-link">Kho Voucher của tôi</a></li>
+                        <li><a asp-controller="Home" asp-action="Contact" class="tz-footer-link">Hệ thống showroom & Liên hệ</a></li>
                     </ul>
                 </div>
             </div>
-            
-            <hr class="my-4">
-            
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <p class="mb-0 text-muted">@Localizer["Copyright"]</p>
+
+            <hr class="my-4 border-secondary opacity-25" />
+
+            <div class="row align-items-center g-3">
+                <div class="col-md-7">
+                    <p class="mb-0 small text-muted">&copy; 2026 PhoneStore — Đại lý ủy quyền chính thức của Apple tại Việt Nam (AAR). All rights reserved.</p>
                 </div>
-                <div class="col-md-6 text-end">
-                    <img src="https://via.placeholder.com/200x30/333/fff?text=@Localizer["PaymentMethods"]" alt="@Localizer["PaymentMethods"]" class="img-fluid">
+                <div class="col-md-5 text-md-end">
+                    <div class="d-inline-flex gap-2 flex-wrap">
+                        <span class="badge bg-dark text-light border border-secondary border-opacity-50 px-2 py-2"><i class="fab fa-apple-pay fa-lg me-1"></i>Apple Pay</span>
+                        <span class="badge bg-dark text-light border border-secondary border-opacity-50 px-2 py-2"><i class="fab fa-cc-visa text-primary me-1"></i>Visa</span>
+                        <span class="badge bg-dark text-light border border-secondary border-opacity-50 px-2 py-2"><i class="fab fa-cc-mastercard text-danger me-1"></i>Mastercard</span>
+                        <span class="badge bg-dark text-light border border-secondary border-opacity-50 px-2 py-2"><i class="fas fa-qrcode text-success me-1"></i>VietQR</span>
+                    </div>
                 </div>
             </div>
         </div>
     </footer>
 
+    <!-- TOAST NOTIFICATION FOR AJAX CART -->
+    <div class="toast-container position-fixed p-3 cart-toast-container" style="z-index: 2100; right: 0; bottom: 0;">
+        <div id="cartToast" class="toast align-items-center text-white border border-secondary border-opacity-50 shadow-lg" style="background-color: #1c1c1e; border-radius: 14px;" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex p-2">
+                <div class="toast-body d-flex align-items-center gap-2 flex-grow-1">
+                    <i class="fas fa-check-circle text-success fs-4 me-1"></i>
+                    <div>
+                        <strong class="d-block text-white" id="toastTitle">Đã thêm vào giỏ hàng</strong>
+                        <span id="toastMessage" class="text-secondary small">Sản phẩm đã sẵn sàng thanh toán.</span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="@Url.Action("Index", "Cart")" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold text-nowrap" style="background:#0071e3;border:none;">Xem giỏ</a>
+                    <button type="button" class="btn-close me-1" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION (TOPZONE DARK GLASS) -->
+    <nav class="mobile-bottom-nav d-lg-none fixed-bottom py-2">
+        <div class="d-flex justify-content-around text-center px-1">
+            <a asp-controller="Home" asp-action="Index" class="bottom-nav-item">
+                <i class="fab fa-apple fs-5"></i>
+                <span>Trang chủ</span>
+            </a>
+            <a href="/Products?categoryId=1" class="bottom-nav-item">
+                <i class="fas fa-mobile-alt fs-5"></i>
+                <span>iPhone</span>
+            </a>
+            <a asp-controller="LuckyWheel" asp-action="Index" class="bottom-nav-item text-warning">
+                <i class="fas fa-gift fs-5 text-warning"></i>
+                <span class="text-warning">Ưu đãi</span>
+            </a>
+            <a asp-controller="Cart" asp-action="Index" class="bottom-nav-item position-relative">
+                <i class="fas fa-shopping-bag fs-5"></i>
+                <span class="position-absolute top-0 start-50 translate-middle-y badge rounded-pill bg-danger cart-badge-count" style="display:none; font-size: 0.62rem;">0</span>
+                <span>Giỏ hàng</span>
+            </a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Account" asp-action="Profile" class="bottom-nav-item">
+                    <i class="fas fa-user fs-5"></i>
+                    <span>Tài khoản</span>
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="bottom-nav-item">
+                    <i class="far fa-user fs-5"></i>
+                    <span>Đăng nhập</span>
+                </a>
+            }
+        </div>
+    </nav>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <script src="~/js/theme-toggle.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-    <!-- Tidio Chat Widget -->
-    <script src="//code.tidio.co/fnhgukfsinzxyymqzgromllundseycwx.js" async></script>
-</body>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    var searchBox = document.getElementById('searchBox');
-    var suggestions = document.getElementById('search-suggestions');
-    var timer = null;
-    searchBox.addEventListener('input', function() {
-        clearTimeout(timer);
-        var val = this.value.trim();
-        if (val.length < 2) {
-            suggestions.style.display = 'none';
-            suggestions.innerHTML = '';
-            return;
-        }
-        timer = setTimeout(function() {
-            fetch('/Products/Suggest?term=' + encodeURIComponent(val))
-                .then(res => res.json())
-                .then(data => {
-                    if (data.length === 0) {
+
+    <script>
+        // TopZone Search Overlay & Live Autocomplete
+        document.addEventListener('DOMContentLoaded', function () {
+            const overlay = document.getElementById('tzSearchOverlay');
+            const openBtn = document.getElementById('openSearchOverlay');
+            const closeBtn = document.getElementById('closeSearchOverlay');
+            const searchBox = document.getElementById('searchBox');
+            const suggestions = document.getElementById('search-suggestions');
+            let timer = null;
+
+            function openSearch() {
+                overlay.classList.add('open');
+                setTimeout(() => searchBox && searchBox.focus(), 80);
+            }
+            function closeSearch() {
+                overlay.classList.remove('open');
+            }
+
+            if (openBtn) openBtn.addEventListener('click', openSearch);
+            if (closeBtn) closeBtn.addEventListener('click', closeSearch);
+            if (overlay) {
+                overlay.addEventListener('click', function (e) {
+                    if (e.target === overlay) closeSearch();
+                });
+            }
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') closeSearch();
+            });
+
+            if (searchBox && suggestions) {
+                searchBox.addEventListener('input', function () {
+                    clearTimeout(timer);
+                    const val = this.value.trim();
+                    if (val.length < 2) {
                         suggestions.style.display = 'none';
                         suggestions.innerHTML = '';
                         return;
                     }
-                    suggestions.innerHTML = data.map(p => `
-                        <a href="/Products/Details/${p.id}" class="d-flex align-items-center px-3 py-2 text-decoration-none text-dark suggestion-item" style="border-bottom:1px solid #eee;">
-                            <img src="${p.image || '/images/products/default.png'}" alt="${p.name}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;margin-right:12px;">
-                            <span>${p.name}</span>
-                        </a>
-                    `).join('');
-                    suggestions.style.display = 'block';
+                    timer = setTimeout(function () {
+                        fetch('/Products/Suggest?term=' + encodeURIComponent(val))
+                            .then(res => res.json())
+                            .then(data => {
+                                if (!data || data.length === 0) {
+                                    suggestions.style.display = 'none';
+                                    suggestions.innerHTML = '';
+                                    return;
+                                }
+                                suggestions.innerHTML = data.map(p => `
+                                    <a href="/Products/Details/${p.id}" class="justify-content-between">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="${p.image || '/images/products/clean/iphone-16-pro-max.png'}" alt="${p.name}">
+                                            <span class="fw-medium">${p.name}</span>
+                                        </div>
+                                        <span class="small fw-semibold text-white">${p.price || ''}</span>
+                                    </a>
+                                `).join('');
+                                suggestions.style.display = 'block';
+                            })
+                            .catch(() => {});
+                    }, 200);
                 });
-        }, 200);
-    });
-    document.addEventListener('click', function(e) {
-        if (!searchBox.contains(e.target) && !suggestions.contains(e.target)) {
-            suggestions.style.display = 'none';
-        }
-    });
-    searchBox.addEventListener('focus', function() {
-        if (suggestions.innerHTML.trim() !== '') suggestions.style.display = 'block';
-    });
-});
-
-// Language selector functionality
-document.addEventListener('DOMContentLoaded', function() {
-    const languageSelector = document.getElementById('languageSelector');
-    if (languageSelector) {
-        languageSelector.addEventListener('change', function() {
-            const selectedCulture = this.value;
-            const currentUrl = window.location.pathname + window.location.search;
-            
-            // Create form data
-            const formData = new FormData();
-            formData.append('culture', selectedCulture);
-            formData.append('returnUrl', currentUrl);
-            
-            // Send POST request to Language controller
-            fetch('/Language/SetLanguage', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
-                }
-            }).then(() => {
-                // Reload the page to apply the new culture
-                window.location.reload();
-            }).catch(error => {
-                console.error('Error setting language:', error);
-                // Fallback: reload with culture parameter
-                window.location.href = currentUrl + (currentUrl.includes('?') ? '&' : '?') + 'culture=' + selectedCulture;
-            });
+            }
         });
-    }
-});
-</script>
+    </script>
+</body>
 </html>

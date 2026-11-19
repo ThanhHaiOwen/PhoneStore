@@ -2,218 +2,220 @@
 @{
     ViewData["Title"] = "Quản lý đơn hàng";
     var isAdmin = User.IsInRole("Admin");
+    var orderList = Model?.ToList() ?? new List<PhoneStore.Models.Order>();
+    int cntAll = orderList.Count;
+    int cntPending = orderList.Count(o => o.Status == "Pending");
+    int cntProcessing = orderList.Count(o => o.Status == "Processing");
+    int cntConfirmed = orderList.Count(o => o.Status == "Confirmed");
+    int cntDelivered = orderList.Count(o => o.Status == "Delivered");
+    int cntCancelled = orderList.Count(o => o.Status == "Cancelled" || o.Status == "Hủy");
+    decimal validTotal = orderList.Where(o => o.Status != "Cancelled" && o.Status != "Hủy").Sum(o => o.TotalAmount);
 }
 
-<div class="container-fluid py-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0">
-                        <i class="fas fa-shopping-cart me-2"></i>Quản lý đơn hàng
-                    </h4>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>Mã đơn hàng</th>
-                                    <th>Khách hàng</th>
-                                    <th>Sản phẩm</th>
-                                    <th>Tổng tiền</th>
-                                    <th>Trạng thái</th>
-                                    <th>Lý do hủy</th>
-                                    <th>Ngày đặt</th>
-                                    @if (isAdmin)
-                                    {
-                                        <th>Thao tác</th>
-                                    }
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var order in Model)
-                                {
-                                    <tr>
-                                        <td>
-                                            <strong>#@order.Id</strong>
-                                        </td>
-                                        <td>
-                                            <div>
-                                                <strong>@order.CustomerName</strong>
-                                                <br>
-                                                <small class="text-muted">@order.Email</small>
-                                                <br>
-                                                <small class="text-muted">@order.PhoneNumber</small>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            @if (order.OrderItems != null && order.OrderItems.Any())
-                                            {
-                                                <div>
-                                                    @foreach (var item in order.OrderItems.Take(2))
-                                                    {
-                                                        <div class="mb-1">
-                                                            <small>
-                                                                <strong>@item.Product?.Name</strong> x @item.Quantity
-                                                            </small>
-                                                        </div>
-                                                    }
-                                                    @if (order.OrderItems.Count() > 2)
-                                                    {
-                                                        <small class="text-muted">+@(order.OrderItems.Count() - 2) sản phẩm khác</small>
-                                                    }
-                                                </div>
-                                            }
-                                        </td>
-                                        <td>
-                                            <strong class="text-success">@order.TotalAmount.ToString("N0") ₫</strong>
-                                        </td>
-                                        <td>
-                                            @switch (order.Status)
-                                            {
-                                                case "Pending":
-                                                    <span class="badge bg-warning">Chờ xử lý</span>
-                                                    break;
-                                                case "Processing":
-                                                    <span class="badge bg-info">Đang xử lý</span>
-                                                    break;
-                                                case "Confirmed":
-                                                    <span class="badge bg-primary">Đã xác nhận</span>
-                                                    break;
-                                                case "Delivered":
-                                                    <span class="badge bg-success">Đã giao</span>
-                                                    break;
-                                                case "Cancelled":
-                                                    <span class="badge bg-danger">Đã hủy</span>
-                                                    break;
-                                                default:
-                                                    <span class="badge bg-secondary">@order.Status</span>
-                                                    break;
-                                            }
-                                        </td>
-                                        <td>
-                                            @if (order.Status == "Cancelled" && !string.IsNullOrEmpty(order.Notes))
-                                            {
-                                                <div class="text-danger">
-                                                    <i class="fas fa-times-circle me-1"></i>
-                                                    @if (order.Notes.Length > 50)
-                                                    {
-                                                        <span data-bs-toggle="tooltip" data-bs-placement="top" title="@order.Notes">
-                                                            @order.Notes.Substring(0, 50)...
-                                                        </span>
-                                                    }
-                                                    else
-                                                    {
-                                                        @order.Notes
-                                                    }
-                                                </div>
-                                            }
-                                            else
-                                            {
-                                                <span class="text-muted">-</span>
-                                            }
-                                        </td>
-                                        <td>
-                                            <div>
-                                                <strong>@order.OrderDate.ToString("dd/MM/yyyy")</strong>
-                                                <br>
-                                                <small class="text-muted">@order.OrderDate.ToString("HH:mm")</small>
-                                            </div>
-                                        </td>
-                                        @if (isAdmin)
-                                        {
-                                            <td>
-                                                <div class="btn-group" role="group">
-                                                    <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
-                                                        <i class="fas fa-cog"></i> Cập nhật
-                                                    </button>
-                                                    <ul class="dropdown-menu">
-                                                        <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.Id, 'Pending')">Chờ xử lý</a></li>
-                                                        <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.Id, 'Processing')">Đang xử lý</a></li>
-                                                        <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.Id, 'Confirmed')">Đã xác nhận</a></li>
-                                                        <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.Id, 'Delivered')">Đã giao</a></li>
-                                                        <li><hr class="dropdown-divider"></li>
-                                                        <li><a class="dropdown-item text-danger" href="#" onclick="updateOrderStatus(@order.Id, 'Cancelled')">Hủy đơn hàng</a></li>
-                                                    </ul>
-                                                </div>
-                                            </td>
-                                        }
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+<div class="adm-page-header">
+    <div>
+        <h1 class="adm-page-title">Quản lý đơn hàng</h1>
+        <p class="adm-page-sub">Tổng <strong class="text-dark adm-num">@cntAll</strong> đơn hàng • Giá trị hợp lệ <strong class="text-dark adm-num">@validTotal.ToString("N0") ₫</strong></p>
+    </div>
+    <a asp-area="Admin" asp-controller="Statistics" asp-action="Index" class="adm-btn">
+        <i class="fas fa-chart-line"></i>
+        <span>Xem thống kê</span>
+    </a>
+</div>
+
+<div class="adm-card">
+    <!-- Toolbar: Status Filter Tabs + Search -->
+    <div class="adm-card-header flex-wrap gap-3">
+        <div class="adm-filter-tabs" id="orderStatusTabs">
+            <button type="button" class="adm-tab-btn active" data-status="all">Tất cả (@cntAll)</button>
+            <button type="button" class="adm-tab-btn" data-status="Pending">Chờ xử lý (@cntPending)</button>
+            <button type="button" class="adm-tab-btn" data-status="Processing">Đang xử lý (@cntProcessing)</button>
+            <button type="button" class="adm-tab-btn" data-status="Confirmed">Đã xác nhận (@cntConfirmed)</button>
+            <button type="button" class="adm-tab-btn" data-status="Delivered">Đã giao (@cntDelivered)</button>
+            <button type="button" class="adm-tab-btn" data-status="Cancelled">Đã hủy (@cntCancelled)</button>
         </div>
+        <div style="min-width: 240px;">
+            <input type="text" id="orderSearchInput" class="form-control form-control-sm" placeholder="Tìm mã đơn, tên khách, SĐT..." />
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="adm-table" id="ordersTable">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Sản phẩm</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Ghi chú / Lý do hủy</th>
+                    <th class="text-end">Ngày đặt</th>
+                    @if (isAdmin)
+                    {
+                        <th class="text-end">Thao tác</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (orderList.Any())
+                {
+                    foreach (var order in orderList)
+                    {
+                        var normStatus = (order.Status == "Hủy") ? "Cancelled" : order.Status;
+                        var statusCls = normStatus switch
+                        {
+                            "Pending" => "adm-status-pending",
+                            "Processing" => "adm-status-processing",
+                            "Confirmed" => "adm-status-confirmed",
+                            "Delivered" => "adm-status-delivered",
+                            "Cancelled" => "adm-status-cancelled",
+                            _ => "adm-status-neutral"
+                        };
+                        var statusText = normStatus switch
+                        {
+                            "Pending" => "Chờ xử lý",
+                            "Processing" => "Đang xử lý",
+                            "Confirmed" => "Đã xác nhận",
+                            "Delivered" => "Đã giao",
+                            "Cancelled" => "Đã hủy",
+                            _ => order.Status
+                        };
+                        var searchHaystack = $"#{order.Id} {order.CustomerName} {order.Email} {order.PhoneNumber} {order.VoucherCode}".ToLowerInvariant();
+                        <tr data-status="@normStatus" data-search="@searchHaystack">
+                            <td class="adm-num fw-semibold">#@order.Id</td>
+                            <td>
+                                <div class="fw-medium text-dark">@order.CustomerName</div>
+                                <div class="text-muted" style="font-size: 12px;">@order.PhoneNumber</div>
+                                @if (!string.IsNullOrEmpty(order.Email))
+                                {
+                                    <div class="text-muted" style="font-size: 11.5px;">@order.Email</div>
+                                }
+                            </td>
+                            <td>
+                                @if (order.OrderItems != null && order.OrderItems.Any())
+                                {
+                                    foreach (var item in order.OrderItems.Take(2))
+                                    {
+                                        <div style="font-size: 13px;">
+                                            <span class="text-dark fw-medium">@item.Product?.Name</span>
+                                            <span class="text-muted adm-num">×@item.Quantity</span>
+                                        </div>
+                                    }
+                                    if (order.OrderItems.Count > 2)
+                                    {
+                                        <div class="text-muted" style="font-size: 11.5px;">+@(order.OrderItems.Count - 2) sản phẩm khác</div>
+                                    }
+                                }
+                                @if (!string.IsNullOrEmpty(order.VoucherCode))
+                                {
+                                    <span class="badge bg-light text-dark border mt-1" style="font-weight: 500; font-size: 11px;">
+                                        <i class="fas fa-ticket-alt me-1 text-muted"></i>@order.VoucherCode
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end adm-num">
+                                <div class="fw-semibold text-dark">@order.TotalAmount.ToString("N0") ₫</div>
+                                @if (order.DiscountApplied.HasValue && order.DiscountApplied.Value > 0)
+                                {
+                                    <div class="text-muted" style="font-size: 11px;">Đã giảm @order.DiscountApplied.Value.ToString("N0") ₫</div>
+                                }
+                            </td>
+                            <td>
+                                <span class="adm-status @statusCls">@statusText</span>
+                            </td>
+                            <td style="max-width: 210px;">
+                                @if (!string.IsNullOrEmpty(order.Notes))
+                                {
+                                    <span class="@(normStatus == "Cancelled" ? "text-danger" : "text-muted")" style="font-size: 12.5px;" title="@order.Notes">
+                                        @(order.Notes.Length > 55 ? order.Notes.Substring(0, 55) + "..." : order.Notes)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-end adm-num" style="font-size: 12.5px;">
+                                <div class="text-dark fw-medium">@order.OrderDate.ToString("dd/MM/yyyy")</div>
+                                <div class="text-muted" style="font-size: 11px;">@order.OrderDate.ToString("HH:mm")</div>
+                            </td>
+                            @if (isAdmin)
+                            {
+                                <td class="text-end">
+                                    <div class="dropdown">
+                                        <button type="button" class="adm-btn adm-btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                                            Cập nhật
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                            <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.Id, 'Pending'); return false;">Chờ xử lý</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.Id, 'Processing'); return false;">Đang xử lý</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.Id, 'Confirmed'); return false;">Đã xác nhận</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="updateOrderStatus(@order.Id, 'Delivered'); return false;">Đã giao</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item text-danger" href="#" onclick="updateOrderStatus(@order.Id, 'Cancelled'); return false;">Hủy đơn hàng</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="@(isAdmin ? 8 : 7)" class="text-center text-muted py-5">Chưa có đơn hàng nào trong hệ thống.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
 
 @if (isAdmin)
 {
-    <!-- Form ẩn để cập nhật trạng thái -->
     <form id="updateStatusForm" asp-action="UpdateOrderStatus" method="post" style="display: none;">
+        @Html.AntiForgeryToken()
         <input type="hidden" id="orderId" name="orderId" />
         <input type="hidden" id="status" name="status" />
     </form>
 }
 
-<style>
-.card {
-    border-radius: 15px;
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-}
-
-.table th {
-    border-top: none;
-    font-weight: 600;
-}
-
-.btn-group .btn {
-    margin-right: 2px;
-}
-
-.badge {
-    font-size: 0.75em;
-}
-
-.dropdown-item:hover {
-    background-color: #f8f9fa;
-}
-
-.dropdown-item.text-danger:hover {
-    background-color: #dc3545;
-    color: white !important;
-}
-
-.text-danger {
-    font-size: 0.875em;
-    line-height: 1.4;
-}
-
-.text-muted {
-    font-style: italic;
-}
-</style>
-
-@if (isAdmin)
-{
+@section Scripts {
     <script>
-    function updateOrderStatus(orderId, status) {
-        if (confirm('Bạn có chắc chắn muốn cập nhật trạng thái đơn hàng này?')) {
-            document.getElementById('orderId').value = orderId;
-            document.getElementById('status').value = status;
-            document.getElementById('updateStatusForm').submit();
+        function updateOrderStatus(orderId, status) {
+            if (confirm('Xác nhận cập nhật trạng thái đơn hàng #' + orderId + '?')) {
+                document.getElementById('orderId').value = orderId;
+                document.getElementById('status').value = status;
+                document.getElementById('updateStatusForm').submit();
+            }
         }
-    }
 
-    // Khởi tạo tooltips
-    document.addEventListener('DOMContentLoaded', function() {
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl);
-        });
-    });
+        (function () {
+            let activeStatus = 'all';
+            const rows = document.querySelectorAll('#ordersTable tbody tr[data-status]');
+            const searchInput = document.getElementById('orderSearchInput');
+
+            function applyFilters() {
+                const q = (searchInput?.value || '').trim().toLowerCase();
+                rows.forEach(tr => {
+                    const st = tr.getAttribute('data-status');
+                    const hay = tr.getAttribute('data-search') || '';
+                    const okStatus = activeStatus === 'all' || st === activeStatus;
+                    const okSearch = !q || hay.includes(q);
+                    tr.style.display = (okStatus && okSearch) ? '' : 'none';
+                });
+            }
+
+            document.querySelectorAll('#orderStatusTabs .adm-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('#orderStatusTabs .adm-tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    activeStatus = this.getAttribute('data-status') || 'all';
+                    applyFilters();
+                });
+            });
+
+            searchInput?.addEventListener('input', applyFilters);
+        })();
     </script>
-} 
+}

@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PhoneStore.Data;
@@ -21,17 +21,28 @@ public class HomeController : Controller
     public IActionResult Index()
     {
         // Get theme from middleware
-        ViewBag.Theme = HttpContext.Items["Theme"] as string ?? "light";
+        ViewBag.Theme = HttpContext.Items["Theme"] as string ?? "dark";
         
+        var appleCategories = _context.Categories
+            .Include(c => c.Products)
+            .Include(c => c.Subcategories)
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.Id)
+            .ToList();
+
         var featuredProducts = _context.Products
+            .Include(p => p.Category)
             .Where(p => p.IsFeatured)
-            .OrderByDescending(p => p.UpdatedAt)
+            .OrderBy(p => p.Id)
             .Take(12)
             .ToList();
+
         var reviews = _context.Reviews
             .OrderByDescending(r => r.Id)
             .Take(6)
             .ToList();
+
+        ViewBag.AppleCategories = appleCategories;
         ViewBag.Reviews = reviews;
         return View(featuredProducts);
     }

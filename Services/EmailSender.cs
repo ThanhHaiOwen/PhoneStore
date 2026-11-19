@@ -24,13 +24,15 @@ public class EmailSender : IEmailSender
 
     public async Task SendEmailAsync(string to, string subject, string htmlMessage, string? from = null, string? fromName = null)
     {
+        if (string.IsNullOrWhiteSpace(to) || string.IsNullOrWhiteSpace(_smtpSettings.Host))
+        {
+            _logger.LogInformation("Skipping email send (missing recipient or SMTP host).");
+            return;
+        }
+
         try
         {
-            _logger.LogInformation("Attempting to send email to {To} with subject: {Subject}", to, subject);
-            _logger.LogInformation("SMTP Settings - Host: {Host}, Port: {Port}, Username: {Username}", 
-                _smtpSettings.Host, _smtpSettings.Port, _smtpSettings.Username);
-            _logger.LogInformation("SMTP Username: {Username}, Password Length: {Length}, Password: {Password}", _smtpSettings.Username, _smtpSettings.Password.Length, _smtpSettings.Password);
-
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             var email = new MimeMessage();
             email.From.Add(new MailboxAddress(fromName ?? _smtpSettings.SenderName, from ?? _smtpSettings.SenderEmail));
             email.To.Add(MailboxAddress.Parse(to));
@@ -42,34 +44,28 @@ public class EmailSender : IEmailSender
             };
             email.Body = builder.ToMessageBody();
 
-            using var smtp = new SmtpClient();
-            
-            _logger.LogInformation("Connecting to SMTP server...");
-            // Connect to SMTP server
-            var secureSocketOptions = _smtpSettings.UseStartTls ? SecureSocketOptions.StartTls : 
-                (_smtpSettings.EnableSsl ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.None);
-            await smtp.ConnectAsync(_smtpSettings.Host, _smtpSettings.Port, secureSocketOptions);
+            using var smtp = new SmtpClient { Timeout = 5000 };
 
-            _logger.LogInformation("Authenticating with SMTP server...");
-            // Authenticate if credentials are provided
+            var secureSocketOptions = _smtpSettings.UseStartTls
+                ? SecureSocketOptions.StartTls
+                : (_smtpSettings.EnableSsl ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.None);
+
+            await smtp.ConnectAsync(_smtpSettings.Host, _smtpSettings.Port, secureSocketOptions, cts.Token);
+
             if (!string.IsNullOrEmpty(_smtpSettings.Username) && !string.IsNullOrEmpty(_smtpSettings.Password))
             {
-                await smtp.AuthenticateAsync(_smtpSettings.Username, _smtpSettings.Password);
+                await smtp.AuthenticateAsync(_smtpSettings.Username, _smtpSettings.Password, cts.Token);
             }
 
-            _logger.LogInformation("Sending email...");
-            // Send email
-            await smtp.SendAsync(email);
-            
-            // Disconnect
-            await smtp.DisconnectAsync(true);
+            await smtp.SendAsync(email, cts.Token);
+            await smtp.DisconnectAsync(true, cts.Token);
 
             _logger.LogInformation("Email sent successfully to {To} with subject: {Subject}", to, subject);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send email to {To} with subject: {Subject}. Error: {ErrorMessage}", to, subject, ex.Message);
+            _logger.LogWarning("Skipped/failed email to {To} ({Subject}): {ErrorMessage}", to, subject, ex.Message);
             throw;
         }
     }
-} 
+}

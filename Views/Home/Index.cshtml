@@ -1,299 +1,233 @@
-﻿@inject IViewLocalizer Localizer
+@model IEnumerable<PhoneStore.Models.Product>
 @{
-    ViewData["Title"] = Localizer["WelcomeTitle"];
+    ViewData["Title"] = "Trang chủ";
+    var appleCategories = ViewBag.AppleCategories as List<PhoneStore.Models.Category> ?? new List<PhoneStore.Models.Category>();
 }
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
-<style>
-    .home-banner {
-        background: linear-gradient(90deg, #007bff 60%, #0056b3 100%);
-        color: #fff;
-        padding: 48px 0 32px 0;
-        text-align: center;
-        border-radius: 0 0 32px 32px;
-        margin-bottom: 32px;
-        position: relative;
-        overflow: hidden;
-    }
-    .home-banner img {
-        max-width: 320px;
-        border-radius: 16px;
-        box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-        margin-top: 16px;
-    }
-    .category-section, .feature-section, .testimonial-section {
-        margin-bottom: 48px;
-    }
-    .category-card {
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-        text-align: center;
-        padding: 24px 12px;
-        transition: box-shadow 0.2s, transform 0.2s;
-        cursor: pointer;
-        height: 100%;
-    }
-    .category-card:hover {
-        box-shadow: 0 6px 24px rgba(0,123,255,0.18);
-        transform: translateY(-4px) scale(1.03);
-    }
-    .category-card i {
-        font-size: 2.5rem;
-        color: #007bff;
-        margin-bottom: 12px;
-    }
-    .product-card {
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-        padding: 32px 16px;
-        text-align: center;
-        transition: box-shadow 0.2s, transform 0.2s;
-        height: 100%;
-    }
-    .product-card:hover {
-        box-shadow: 0 6px 24px rgba(0,123,255,0.18);
-        transform: translateY(-4px) scale(1.03);
-    }
-    .product-card img {
-        max-width: 100%;
-        height: 220px;
-        object-fit: contain;
-        margin-bottom: 12px;
-        display: block;
-        margin-left: auto;
-        margin-right: auto;
-    }
-    .product-card .price {
-        color: #d9534f;
-        font-weight: bold;
-        font-size: 1.1rem;
-    }
-    .feature-section .fa {
-        color: #007bff;
-        font-size: 2rem;
-        margin-bottom: 10px;
-    }
-    .testimonial {
-        background: #f8f9fa;
-        border-radius: 12px;
-        padding: 24px;
-        margin-bottom: 16px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    @@media (max-width: 768px) {
-        .home-banner {
-            padding: 32px 0 16px 0;
-        }
-        .home-banner img {
-            max-width: 90vw;
-        }
-    }
-</style>
-<!-- Banner Hero Slider SwiperJS -->
-<div class="home-hero-banner mb-5">
-    <div class="swiper hero-banner-swiper">
+
+<!-- 1. FULL-WIDTH TOPZONE HERO BANNER SLIDER -->
+<section class="tz-hero-wrap">
+    <div class="swiper tz-hero-swiper">
         <div class="swiper-wrapper">
-            <!-- Slide 1 -->    
-            <div class="swiper-slide text-center" style="background:#fff;min-height:400px;">
-                <img src="/images/banners/1.png" alt="Banner 1" class="img-fluid" style="max-height:400px;">
+            <div class="swiper-slide">
+                <a href="/Products?categoryId=1">
+                    <img src="/images/banners/6.png" alt="iPhone 16 Series chính hãng" />
+                </a>
             </div>
-            <!-- Slide 2 -->
-            <div class="swiper-slide text-center" style="background:#fff;min-height:400px;">
-                <img src="/images/banners/3.png" alt="Banner 2" class="img-fluid" style="max-height:400px;">
+            <div class="swiper-slide">
+                <a href="/Products?categoryId=2">
+                    <img src="/images/banners/3.png" alt="Mac cho sinh viên" />
+                </a>
             </div>
-            <!-- Slide 3 -->
-            <div class="swiper-slide text-center" style="background:#fff;min-height:400px;">
-                <img src="/images/banners/6.png" alt="Banner 3" class="img-fluid" style="max-height:400px;">
+            <div class="swiper-slide">
+                <a href="/Products?categoryId=3">
+                    <img src="/images/banners/5.png" alt="iPad chính hãng Apple" />
+                </a>
             </div>
-             <!-- Slide 4 -->
-            <div class="swiper-slide text-center" style="background:#fff;min-height:400px;">
-                <img src="/images/banners/2.png" alt="Banner 4" class="img-fluid" style="max-height:400px;">
+            <div class="swiper-slide">
+                <a href="/Products?categoryId=4">
+                    <img src="/images/banners/2.png" alt="Apple Watch Series 10" />
+                </a>
             </div>
-             <!-- Slide 5 -->
-            <div class="swiper-slide text-center" style="background:#fff;min-height:400px;">
-                <img src="/images/banners/4.png" alt="Banner 5" class="img-fluid" style="max-height:400px;">
+            <div class="swiper-slide">
+                <a href="/Products?categoryId=5">
+                    <img src="/images/banners/1.png" alt="AirPods Pro 2 USB-C" />
+                </a>
             </div>
-            
+            <div class="swiper-slide">
+                <a href="/Products">
+                    <img src="/images/banners/4.png" alt="Trải nghiệm hệ sinh thái Apple" />
+                </a>
+            </div>
         </div>
+        <div class="swiper-button-next d-none d-md-flex"></div>
+        <div class="swiper-button-prev d-none d-md-flex"></div>
         <div class="swiper-pagination"></div>
     </div>
-</div>
+</section>
 
-<div class="container">
-    <!-- Danh mục sản phẩm -->
-    <div class="category-section">
-        <h2 class="mb-4 text-center">@Localizer["FeaturedCategories"]</h2>
-        <div class="row g-4">
-            <div class="col-6 col-md-3">
-                <div class="category-card">
-                    <i class="fa fa-mobile-alt"></i>
-                    <div>@Localizer["Smartphones"]</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="category-card">
-                    <i class="fa fa-tablet-alt"></i>
-                    <div>@Localizer["Tablets"]</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="category-card">
-                    <i class="fa fa-headphones-alt"></i>
-                    <div>@Localizer["Accessories"]</div>
-                </div>
-            </div>
-            <div class="col-6 col-md-3">
-                <div class="category-card">
-                    <i class="fa fa-tags"></i>
-                    <div>@Localizer["Promotions"]</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Sản phẩm nổi bật (slider SwiperJS) -->
-    <div class="mb-5">
-        <h2 class="mb-4 text-center">@Localizer["FeaturedProducts"]</h2>
-        <div class="swiper featured-products-swiper">
-            <div class="swiper-wrapper">
-                @foreach (var product in Model)
-                {
-                    <div class="swiper-slide">
-                        <a href="/Products/Details/@product.Id" class="product-card text-decoration-none text-dark">
-                            <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/products/default.png" : product.ImageUrl)" alt="@product.Name" />
-                            <div class="fw-bold">@product.Name</div>
-                            <div class="price">@product.Price.ToString("N0")₫</div>
-                        </a>
+<div class="tz-container">
+    <!-- 2. ICONIC TOPZONE 6-TILE APPLE CATEGORY GRID -->
+    <section class="tz-cat-grid-section">
+        <div class="tz-cat-grid">
+            @foreach (var cat in appleCategories)
+            {
+                <a href="@Url.Action("Index", "Products", new { categoryId = cat.Id })" class="tz-cat-tile">
+                    <div class="tz-cat-tile-img">
+                        <img src="@(string.IsNullOrEmpty(cat.ImageUrl) ? "/images/products/a092143c-2b22-44e4-948e-322a9560681f.webp" : cat.ImageUrl)" alt="@cat.Name" loading="lazy" />
                     </div>
-                }
-            </div>
-            <!-- Add Pagination -->
-            <div class="swiper-pagination"></div>
+                    <p class="tz-cat-tile-name">@cat.Name</p>
+                </a>
+            }
         </div>
-    </div>
+    </section>
 
-    <!-- Lý do chọn PhoneStore -->
-    <div class="feature-section mb-5">
-        <h2 class="mb-4 text-center">@Localizer["WhyChooseUs"]</h2>
-        <div class="row g-4 text-center">
-            <div class="col-6 col-md-3">
-                <i class="fa fa-shipping-fast"></i>
-                <div class="fw-bold mt-2">@Localizer["FastDelivery"]</div>
-                <div>@Localizer["FastDeliveryDesc"]</div>
-            </div>
-            <div class="col-6 col-md-3">
-                <i class="fa fa-shield-alt"></i>
-                <div class="fw-bold mt-2">@Localizer["Warranty"]</div>
-                <div>@Localizer["WarrantyDesc"]</div>
-            </div>
-            <div class="col-6 col-md-3">
-                <i class="fa fa-headset"></i>
-                <div class="fw-bold mt-2">@Localizer["Support247"]</div>
-                <div>@Localizer["Support247Desc"]</div>
-            </div>
-            <div class="col-6 col-md-3">
-                <i class="fa fa-tags"></i>
-                <div class="fw-bold mt-2">@Localizer["BestPrice"]</div>
-                <div>@Localizer["BestPriceDesc"]</div>
-            </div>
-        </div>
-    </div>
+    <!-- 3. DEDICATED APPLE ECOSYSTEM SHOWCASE SECTIONS (iPhone, Mac, iPad, Watch, Tai nghe, Phụ kiện) -->
+    @foreach (var cat in appleCategories)
+    {
+        var catProducts = cat.Products?.OrderBy(p => p.Id).Take(8).ToList() ?? new List<PhoneStore.Models.Product>();
+        if (!catProducts.Any()) { continue; }
 
-    <!-- Đánh giá khách hàng (slider SwiperJS) -->
-    <div class="testimonial-section mb-5">
-        <h2 class="mb-4 text-center">@Localizer["CustomerReviews"]</h2>
-        <div class="swiper testimonial-swiper">
-            <div class="swiper-wrapper">
-                @if (ViewBag.Reviews != null)
-                {
-                    foreach (var review in (IEnumerable<PhoneStore.Models.Review>)ViewBag.Reviews)
+        <section class="tz-showcase-section">
+            <div class="tz-section-header">
+                <a href="@Url.Action("Index", "Products", new { categoryId = cat.Id })" class="tz-section-title">
+                    <i class="fab fa-apple"></i>
+                    <span>@cat.Name</span>
+                </a>
+            </div>
+
+            <div class="swiper tz-product-swiper tz-swiper-cat-@cat.Id">
+                <div class="swiper-wrapper">
+                    @foreach (var product in catProducts)
                     {
-                        <div class="swiper-slide">
-                            <div class="testimonial">
-                                <div class="mb-2"><i class="fa fa-quote-left"></i></div>
-                                <div>"@review.Comment"</div>
-                                <div class="mt-3 d-flex align-items-center">
-                                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;font-weight:bold;font-size:1.3rem;">
-                                        @review.UserName.Substring(0,1).ToUpper()
-                                    </div>
-                                    <div>
-                                        <div class="fw-bold">@review.UserName</div>
-                                        <div class="text-muted small">@review.CreatedAt.ToString("dd/MM/yyyy")</div>
-                                    </div>
-                                </div>
-                                <div class="mt-2">
-                                    @for (int i = 0; i < review.Rating; i++)
+                        var oldPrice = Math.Round(product.Price * 1.1m / 10000m) * 10000m;
+                        <div class="swiper-slide h-auto">
+                            <div class="tz-product-card">
+                                <div class="tz-card-top-badges">
+                                    @if (product.IsFeatured)
                                     {
-                                        <i class="fa fa-star text-warning"></i>
+                                        <span class="tz-badge-new">Mới</span>
                                     }
-                                    @for (int i = review.Rating; i < 5; i++)
+                                    else
                                     {
-                                        <i class="fa fa-star text-secondary"></i>
+                                        <span></span>
+                                    }
+                                    <span class="tz-badge-installment">Trả góp 0%</span>
+                                </div>
+
+                                <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="text-decoration-none">
+                                    <div class="tz-card-img-box">
+                                        <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/products/a092143c-2b22-44e4-948e-322a9560681f.webp" : product.ImageUrl)" alt="@product.Name" loading="lazy" />
+                                    </div>
+                                    <h3 class="tz-card-title" title="@product.Name">@product.Name</h3>
+                                </a>
+
+                                <div class="tz-card-price-row">
+                                    <span class="tz-price-now">@product.Price.ToString("N0")₫</span>
+                                    <span class="tz-price-old">@oldPrice.ToString("N0")₫</span>
+                                    <span class="tz-price-percent">-10%</span>
+                                </div>
+
+                                <div class="tz-promo-note">Online giá rẻ quá</div>
+
+                                <div class="tz-card-actions">
+                                    <a href="@Url.Action("Details", "Products", new { id = product.Id })" class="tz-btn-buy">
+                                        Mua ngay
+                                    </a>
+                                    @if (product.StockQuantity > 0)
+                                    {
+                                        <button type="button" class="tz-btn-cart-icon" onclick="addToCartAjax(@product.Id, 1, this)" title="Thêm vào giỏ hàng">
+                                            <i class="fas fa-shopping-bag"></i>
+                                        </button>
                                     }
                                 </div>
                             </div>
                         </div>
                     }
-                }
+                </div>
+                <div class="swiper-button-next d-none d-md-flex"></div>
+                <div class="swiper-button-prev d-none d-md-flex"></div>
+                <div class="swiper-pagination"></div>
             </div>
-            <div class="swiper-pagination"></div>
+
+            <div class="tz-view-all-wrap">
+                <a href="@Url.Action("Index", "Products", new { categoryId = cat.Id })" class="tz-view-all-btn">
+                    Xem tất cả @cat.Name <i class="fas fa-chevron-right small"></i>
+                </a>
+            </div>
+        </section>
+    }
+
+    <!-- 4. LUCKY WHEEL APPLE VOUCHER BANNER -->
+    <section class="tz-wheel-banner">
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center justify-content-center rounded-circle" style="width: 58px; height: 58px; background: rgba(255, 159, 0, 0.16); color: #ff9f00; font-size: 1.6rem;">
+                <i class="fas fa-dharmachakra"></i>
+            </div>
+            <div>
+                <div class="small text-warning fw-semibold text-uppercase">Đặc quyền thành viên Apple</div>
+                <h4 class="mb-1 text-white">Vòng Quay May Mắn — Săn Voucher Giảm Đến 500.000₫</h4>
+                <p class="mb-0 text-muted small">Áp dụng trực tiếp khi mua iPhone, MacBook, iPad, Apple Watch & AirPods chính hãng VN/A.</p>
+            </div>
         </div>
-    </div>
+        <a asp-controller="LuckyWheel" asp-action="Index" class="btn rounded-pill px-4 py-2 fw-semibold text-white" style="background: #0071e3;">
+            Quay thưởng ngay <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+    </section>
 </div>
 
-<!-- SwiperJS JS -->
-<script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
-<script>
-    var heroSwiper = new Swiper('.hero-banner-swiper', {
-        slidesPerView: 1,
-        loop: true,
-        pagination: {
-            el: '.hero-banner-swiper .swiper-pagination',
-            clickable: true,
-        },
-        autoplay: {
-            delay: 3500,
-            disableOnInteraction: false
-        },
-        effect: 'slide',
-    });
+<!-- 5. TOPZONE AAR 4-COLUMN POLICY BAR -->
+<section class="tz-policy-bar">
+    <div class="tz-container">
+        <div class="row g-3">
+            <div class="col-6 col-md-3">
+                <div class="tz-policy-item">
+                    <i class="far fa-check-circle"></i>
+                    <p>Mẫu mã đa dạng, chính hãng VN/A</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="tz-policy-item">
+                    <i class="fas fa-truck"></i>
+                    <p>Giao hàng nhanh toàn quốc</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="tz-policy-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <p>Bảo hành có cam kết tới 12 tháng</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="tz-policy-item">
+                    <i class="fas fa-sync-alt"></i>
+                    <p>Có thể đổi trả dễ dàng tại cửa hàng</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
-    var swiper = new Swiper('.featured-products-swiper', {
-        slidesPerView: 4,
-        spaceBetween: 24,
-        pagination: {
-            el: '.swiper-pagination',
-            clickable: true,
-        },
-        autoplay: {
-            delay: 2500,
-            disableOnInteraction: false
-        },
-        breakpoints: {
-            0: { slidesPerView: 1 },
-            576: { slidesPerView: 2 },
-            992: { slidesPerView: 3 },
-            1200: { slidesPerView: 4 }
-        }
-    });
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new Swiper('.tz-hero-swiper', {
+                slidesPerView: 1,
+                loop: true,
+                autoplay: {
+                    delay: 4500,
+                    disableOnInteraction: false
+                },
+                pagination: {
+                    el: '.tz-hero-swiper .swiper-pagination',
+                    clickable: true
+                },
+                navigation: {
+                    nextEl: '.tz-hero-swiper .swiper-button-next',
+                    prevEl: '.tz-hero-swiper .swiper-button-prev'
+                }
+            });
 
-    var testimonialSwiper = new Swiper('.testimonial-swiper', {
-        slidesPerView: 3,
-        spaceBetween: 24,
-        pagination: {
-            el: '.testimonial-swiper .swiper-pagination',
-            clickable: true,
-        },
-        autoplay: {
-            delay: 3500,
-            disableOnInteraction: false
-        },
-        breakpoints: {
-            0: { slidesPerView: 1 },
-            768: { slidesPerView: 2 },
-            1200: { slidesPerView: 3 }
-        }
-    });
-</script>
+            document.querySelectorAll('.tz-product-swiper').forEach(function (el) {
+                new Swiper(el, {
+                    slidesPerView: 4,
+                    spaceBetween: 20,
+                    navigation: {
+                        nextEl: el.querySelector('.swiper-button-next'),
+                        prevEl: el.querySelector('.swiper-button-prev')
+                    },
+                    pagination: {
+                        el: el.querySelector('.swiper-pagination'),
+                        clickable: true
+                    },
+                    breakpoints: {
+                        0: { slidesPerView: 1.35, spaceBetween: 12 },
+                        576: { slidesPerView: 2, spaceBetween: 14 },
+                        992: { slidesPerView: 3, spaceBetween: 18 },
+                        1200: { slidesPerView: 4, spaceBetween: 20 }
+                    }
+                });
+            });
+        });
+    </script>
+}

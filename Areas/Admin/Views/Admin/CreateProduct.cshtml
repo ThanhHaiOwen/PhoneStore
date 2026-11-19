@@ -3,257 +3,212 @@
     ViewData["Title"] = "Thêm sản phẩm mới";
 }
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <div class="card shadow-lg">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">
-                        <i class="fas fa-plus me-2"></i>Thêm sản phẩm mới
-                    </h4>
+<div class="adm-page-header">
+    <div>
+        <h1 class="adm-page-title">Thêm sản phẩm mới</h1>
+        <p class="adm-page-sub">Tạo sản phẩm Apple mới trong danh mục cửa hàng.</p>
+    </div>
+    <a asp-action="Products" class="adm-btn">
+        <i class="fas fa-arrow-left"></i>
+        <span>Quay lại danh sách</span>
+    </a>
+</div>
+
+<form asp-action="CreateProduct" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="adm-card mb-3">
+                <div class="adm-card-header">
+                    <h2 class="adm-card-title">Thông tin chung</h2>
                 </div>
-                <div class="card-body p-4">
-                    <form asp-action="CreateProduct" method="post" enctype="multipart/form-data">
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                        
-                        <div class="row">
-                            <div class="col-md-8">
-                                <div class="mb-3">
-                                    <label asp-for="Name" class="form-label">
-                                        <i class="fas fa-tag me-2"></i>Tên sản phẩm
-                                    </label>
-                                    <input asp-for="Name" class="form-control" placeholder="Nhập tên sản phẩm">
-                                    <span asp-validation-for="Name" class="text-danger"></span>
-                                </div>
-                                
-                                <div class="mb-3">
-                                    <label asp-for="Description" class="form-label">
-                                        <i class="fas fa-align-left me-2"></i>Mô tả
-                                    </label>
-                                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Nhập mô tả sản phẩm"></textarea>
-                                    <span asp-validation-for="Description" class="text-danger"></span>
-                                </div>
-                                
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label asp-for="Brand" class="form-label">
-                                                <i class="fas fa-building me-2"></i>Thương hiệu
-                                            </label>
-                                            <input asp-for="Brand" class="form-control" placeholder="Apple, Samsung, etc.">
-                                            <span asp-validation-for="Brand" class="text-danger"></span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label asp-for="Model" class="form-label">
-                                                <i class="fas fa-mobile-alt me-2"></i>Model
-                                            </label>
-                                            <input asp-for="Model" class="form-control" placeholder="iPhone 15, Galaxy S24, etc.">
-                                            <span asp-validation-for="Model" class="text-danger"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="mb-3">
-                                            <label asp-for="Color" class="form-label">
-                                                <i class="fas fa-palette me-2"></i>Màu sắc
-                                            </label>
-                                            <input asp-for="Color" class="form-control" placeholder="Đen, Trắng, Xanh, etc.">
-                                            <span asp-validation-for="Color" class="text-danger"></span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="mb-3">
-                                            <label asp-for="Storage" class="form-label">
-                                                <i class="fas fa-hdd me-2"></i>Bộ nhớ
-                                            </label>
-                                            <input asp-for="Storage" class="form-control" placeholder="128GB, 256GB, 512GB">
-                                            <span asp-validation-for="Storage" class="text-danger"></span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="mb-3">
-                                            <label asp-for="RAM" class="form-label">
-                                                <i class="fas fa-memory me-2"></i>RAM
-                                            </label>
-                                            <input asp-for="RAM" class="form-control" placeholder="8GB, 12GB, 16GB">
-                                            <span asp-validation-for="RAM" class="text-danger"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label asp-for="Screen" class="form-label">
-                                                <i class="fas fa-tv me-2"></i>Màn hình
-                                            </label>
-                                            <input asp-for="Screen" class="form-control" placeholder="6.1 inch, 6.7 inch">
-                                            <span asp-validation-for="Screen" class="text-danger"></span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label asp-for="Camera" class="form-label">
-                                                <i class="fas fa-camera me-2"></i>Camera
-                                            </label>
-                                            <input asp-for="Camera" class="form-control" placeholder="48MP + 12MP">
-                                            <span asp-validation-for="Camera" class="text-danger"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label asp-for="Battery" class="form-label">
-                                                <i class="fas fa-battery-full me-2"></i>Pin
-                                            </label>
-                                            <input asp-for="Battery" class="form-control" placeholder="4000mAh, 5000mAh">
-                                            <span asp-validation-for="Battery" class="text-danger"></span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label asp-for="Processor" class="form-label">
-                                                <i class="fas fa-microchip me-2"></i>Chip xử lý
-                                            </label>
-                                            <input asp-for="Processor" class="form-control" placeholder="A17 Pro, Snapdragon 8 Gen 3">
-                                            <span asp-validation-for="Processor" class="text-danger"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label asp-for="CategoryId" class="form-label">
-                                        <i class="fas fa-list me-2"></i>Danh mục
-                                    </label>
-                                    <select asp-for="CategoryId" asp-items="ViewBag.CategoryId" class="form-select">
-                                        <option value="">-- Chọn danh mục --</option>
-                                    </select>
-                                    <span asp-validation-for="CategoryId" class="text-danger"></span>
-                                </div>
-                                
-                                <div class="mb-3">
-                                    <label asp-for="SubcategoryId" class="form-label">
-                                        <i class="fas fa-list me-2"></i>Loại sản phẩm
-                                    </label>
-                                    <select asp-for="SubcategoryId" asp-items="ViewBag.SubcategoryId" class="form-select">
-                                        <option value="">-- Chọn loại sản phẩm --</option>
-                                    </select>
-                                    <span asp-validation-for="SubcategoryId" class="text-danger"></span>
-                                </div>
-                                
-                                <div class="mb-3">
-                                    <label asp-for="Price" class="form-label">
-                                        <i class="fas fa-dollar-sign me-2"></i>Giá bán
-                                    </label>
-                                    <input asp-for="Price" class="form-control" type="number" placeholder="0">
-                                    <span asp-validation-for="Price" class="text-danger"></span>
-                                </div>
-                                
-                                <div class="mb-3">
-                                    <label asp-for="StockQuantity" class="form-label">
-                                        <i class="fas fa-boxes me-2"></i>Số lượng tồn kho
-                                    </label>
-                                    <input asp-for="StockQuantity" class="form-control" type="number" placeholder="0">
-                                    <span asp-validation-for="StockQuantity" class="text-danger"></span>
-                                </div>
-                                
-                                <div class="mb-3">
-                                    <label for="imageFile" class="form-label">
-                                        <i class="fas fa-image me-2"></i>Hình ảnh sản phẩm
-                                    </label>
-                                    <input type="file" id="imageFile" name="imageFile" class="form-control" accept="image/*">
-                                    <small class="form-text text-muted">Chọn file ảnh (JPG, PNG, GIF)</small>
-                                    <input asp-for="ImageUrl" type="hidden" id="imageUrlInput">
-                                </div>
-                                
-                                <div class="mb-3">
-                                    <div class="form-check">
-                                        <input asp-for="IsFeatured" class="form-check-input" type="checkbox">
-                                        <label asp-for="IsFeatured" class="form-check-label">
-                                            <i class="fas fa-star me-2"></i>Sản phẩm nổi bật
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
+                <div class="adm-card-body">
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-medium">Tên sản phẩm</label>
+                        <input asp-for="Name" class="form-control" placeholder="VD: iPhone 16 Pro Max 256GB" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-medium">Mô tả sản phẩm</label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Nhập mô tả nổi bật của sản phẩm..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Brand" class="form-label fw-medium">Thương hiệu</label>
+                            <input asp-for="Brand" class="form-control" value="Apple" placeholder="Apple" />
+                            <span asp-validation-for="Brand" class="text-danger small"></span>
                         </div>
-                        
-                        <div class="d-flex justify-content-between">
-                            <a asp-action="Products" class="btn btn-secondary">
-                                <i class="fas fa-arrow-left me-2"></i>Quay lại
-                            </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save me-2"></i>Lưu sản phẩm
-                            </button>
+                        <div class="col-md-6">
+                            <label asp-for="Model" class="form-label fw-medium">Dòng máy (Model)</label>
+                            <input asp-for="Model" class="form-control" placeholder="VD: iPhone 16 Pro Max" />
+                            <span asp-validation-for="Model" class="text-danger small"></span>
                         </div>
-                    </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="adm-card">
+                <div class="adm-card-header">
+                    <h2 class="adm-card-title">Thông số kỹ thuật</h2>
+                </div>
+                <div class="adm-card-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="Color" class="form-label fw-medium">Màu sắc</label>
+                            <input asp-for="Color" class="form-control" placeholder="Titan Sa Mạc" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Storage" class="form-label fw-medium">Bộ nhớ</label>
+                            <input asp-for="Storage" class="form-control" placeholder="256GB" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="RAM" class="form-label fw-medium">RAM</label>
+                            <input asp-for="RAM" class="form-control" placeholder="8GB" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Screen" class="form-label fw-medium">Màn hình</label>
+                            <input asp-for="Screen" class="form-control" placeholder="6.9 inch Super Retina XDR" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Camera" class="form-label fw-medium">Camera</label>
+                            <input asp-for="Camera" class="form-control" placeholder="48MP Fusion + 12MP" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Battery" class="form-label fw-medium">Pin</label>
+                            <input asp-for="Battery" class="form-control" placeholder="4685mAh" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Processor" class="form-label fw-medium">Chip xử lý</label>
+                            <input asp-for="Processor" class="form-control" placeholder="Apple A18 Pro" />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <div class="col-lg-4">
+            <div class="adm-card mb-3">
+                <div class="adm-card-header">
+                    <h2 class="adm-card-title">Giá bán &amp; Tồn kho</h2>
+                </div>
+                <div class="adm-card-body">
+                    <div class="mb-3">
+                        <label asp-for="Price" class="form-label fw-medium">Giá bán (VNĐ)</label>
+                        <div class="input-group">
+                            <input asp-for="Price" class="form-control adm-num" type="number" step="1000" min="0" placeholder="25990000" id="priceInput" />
+                            <span class="input-group-text bg-light text-muted">₫</span>
+                        </div>
+                        <div class="form-text adm-num" id="priceFormattedPreview"></div>
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="StockQuantity" class="form-label fw-medium">Số lượng tồn kho</label>
+                        <input asp-for="StockQuantity" class="form-control adm-num" type="number" min="0" placeholder="20" />
+                        <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check">
+                        <input asp-for="IsFeatured" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsFeatured" class="form-check-label fw-medium">Hiển thị ở mục Sản phẩm nổi bật</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="adm-card mb-3">
+                <div class="adm-card-header">
+                    <h2 class="adm-card-title">Phân loại</h2>
+                </div>
+                <div class="adm-card-body">
+                    <div class="mb-3">
+                        <label asp-for="CategoryId" class="form-label fw-medium">Danh mục chính</label>
+                        <select asp-for="CategoryId" asp-items="ViewBag.CategoryId" class="form-select">
+                            <option value="">-- Chọn danh mục --</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="SubcategoryId" class="form-label fw-medium">Dòng sản phẩm</label>
+                        <select asp-for="SubcategoryId" asp-items="ViewBag.SubcategoryId" class="form-select">
+                            <option value="">-- Chọn dòng sản phẩm --</option>
+                        </select>
+                        <span asp-validation-for="SubcategoryId" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="adm-card mb-3">
+                <div class="adm-card-header">
+                    <h2 class="adm-card-title">Hình ảnh sản phẩm</h2>
+                </div>
+                <div class="adm-card-body">
+                    <div class="text-center p-3 mb-3 rounded-3 d-none" id="imgPreviewWrap" style="background: #f8fafc; border: 1px solid #e5e7eb;">
+                        <img id="imgPreview" alt="Xem trước ảnh" style="max-width: 180px; max-height: 160px; object-fit: contain;" />
+                    </div>
+                    <input type="file" id="imageFile" name="imageFile" class="form-control form-control-sm" accept="image/*" />
+                    <input asp-for="ImageUrl" type="hidden" id="imageUrlInput" />
+                    <div class="form-text">Nên chọn ảnh PNG tách nền để hiển thị đẹp nhất trên storefront.</div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="adm-btn adm-btn-primary py-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Tạo sản phẩm</span>
+                </button>
+                <a asp-action="Products" class="adm-btn py-2">Hủy bỏ</a>
+            </div>
+        </div>
     </div>
-</div>
-
-<style>
-.card {
-    border-radius: 15px;
-}
-
-.form-control, .form-select {
-    border-radius: 10px;
-    border: 2px solid #e9ecef;
-    transition: all 0.3s ease;
-}
-
-.form-control:focus, .form-select:focus {
-    border-color: #0d6efd;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
-}
-
-.btn {
-    border-radius: 10px;
-    padding: 0.5rem 1.5rem;
-    font-weight: 500;
-}
-
-.form-check-input:checked {
-    background-color: #0d6efd;
-    border-color: #0d6efd;
-}
-</style>
+</form>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     <script>
-        $(document).ready(function() {
-            // Lọc subcategory theo category
-            $('#CategoryId').change(function() {
-                var categoryId = $(this).val();
-                var subcategorySelect = $('#SubcategoryId');
-                
-                // Reset subcategory dropdown
-                subcategorySelect.empty();
-                subcategorySelect.append('<option value="">-- Chọn loại sản phẩm --</option>');
-                
+        $(document).ready(function () {
+            $('#priceInput').on('input', function () {
+                const v = parseFloat($(this).val());
+                $('#priceFormattedPreview').text(!isNaN(v) ? 'Hiển thị: ' + new Intl.NumberFormat('vi-VN').format(v) + ' ₫' : '');
+            });
+
+            $('#imageFile').on('change', function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        $('#imgPreview').attr('src', ev.target.result);
+                        $('#imgPreviewWrap').removeClass('d-none');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            $('#CategoryId').on('change', function () {
+                const categoryId = $(this).val();
+                const subcategorySelect = $('#SubcategoryId');
+                subcategorySelect.empty().append('<option value="">-- Chọn dòng sản phẩm --</option>');
+
                 if (categoryId) {
-                    // Gọi API lấy subcategory theo category
                     $.get('/Admin/Admin/GetSubcategories', { categoryId: categoryId })
-                        .done(function(data) {
-                            $.each(data, function(index, item) {
+                        .done(function (data) {
+                            $.each(data, function (_, item) {
                                 subcategorySelect.append('<option value="' + item.id + '">' + item.name + '</option>');
                             });
-                        })
-                        .fail(function() {
-                            console.log('Lỗi khi lấy danh sách loại sản phẩm');
                         });
                 }
             });
         });
     </script>
-} 
+}

@@ -20,46 +20,75 @@ public class ProductsController : Controller
     }
 
     // GET: Products
-    public async Task<IActionResult> Index(int? categoryId, string searchString, string sortOrder, string priceRange, List<string> brands, string brand, string category, List<string> colors, string rating)
+    public async Task<IActionResult> Index(int? categoryId, int? subcategoryId, string searchString, string sortOrder, string priceRange, List<string> brands, string brand, string category, List<string> colors, string rating, string storage)
     {
         ViewData["NameSortParm"] = String.IsNullOrEmpty(sortOrder) ? "name_desc" : "";
         ViewData["PriceSortParm"] = sortOrder == "Price" ? "price_desc" : "Price";
         ViewData["CurrentFilter"] = searchString;
         ViewData["CurrentCategory"] = categoryId;
+        ViewData["CurrentSubcategory"] = subcategoryId;
+        ViewData["CurrentSort"] = sortOrder;
+        ViewData["CurrentPriceRange"] = priceRange;
+        ViewData["CurrentStorage"] = storage;
 
-        var products = from p in _context.Products
-                      select p;
+        var productsQuery = _context.Products
+            .Include(p => p.Category)
+            .Include(p => p.Subcategory)
+            .AsQueryable();
 
         // Filter by categoryId
         if (categoryId.HasValue)
         {
-            products = products.Where(p => p.CategoryId == categoryId);
+            productsQuery = productsQuery.Where(p => p.CategoryId == categoryId);
         }
 
-        // Filter by category name (from Home/Index.cshtml)
+        // Filter by subcategoryId
+        if (subcategoryId.HasValue)
+        {
+            productsQuery = productsQuery.Where(p => p.SubcategoryId == subcategoryId);
+        }
+
+        // Filter by category name
         if (!string.IsNullOrEmpty(category))
         {
             var cat = await _context.Categories.FirstOrDefaultAsync(c => c.Name == category);
             if (cat != null)
             {
-                products = products.Where(p => p.CategoryId == cat.Id);
+                productsQuery = productsQuery.Where(p => p.CategoryId == cat.Id);
                 ViewData["CurrentCategory"] = cat.Id;
+                categoryId = cat.Id;
             }
         }
 
-        // Filter by brand (from Home/Index.cshtml)
+        // Materialize in memory to support exact decimal sorting/filtering & case-insensitive Unicode search on SQLite
+        IEnumerable<Product> products = await productsQuery.ToListAsync();
+
+        // Filter by brand
         if (!string.IsNullOrEmpty(brand))
         {
-            products = products.Where(p => p.Brand == brand);
+            products = products.Where(p => string.Equals(p.Brand, brand, StringComparison.OrdinalIgnoreCase));
         }
 
-        // Search by name
-        if (!String.IsNullOrEmpty(searchString))
+        // Filter by storage
+        if (!string.IsNullOrEmpty(storage))
         {
-            products = products.Where(p => p.Name.Contains(searchString) || p.Brand.Contains(searchString));
+            products = products.Where(p => p.Storage != null && p.Storage.Contains(storage, StringComparison.OrdinalIgnoreCase));
         }
 
-        // Filter by price range
+        // Case-insensitive search by name, model, category, or description
+        if (!string.IsNullOrWhiteSpace(searchString))
+        {
+            var term = searchString.Trim();
+            products = products.Where(p =>
+                p.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                (p.Model != null && p.Model.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                (p.Category != null && p.Category.Name.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                (p.Subcategory != null && p.Subcategory.Name.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                (p.Color != null && p.Color.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                (p.Description != null && p.Description.Contains(term, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        // Filter by price range (exact decimal numeric comparison)
         if (!string.IsNullOrEmpty(priceRange) && priceRange.Contains("-"))
         {
             var parts = priceRange.Split('-');
@@ -72,54 +101,57 @@ public class ProductsController : Controller
         // Filter by brands (checkbox)
         if (brands != null && brands.Count > 0)
         {
-            products = products.Where(p => brands.Contains(p.Brand));
+            products = products.Where(p => p.Brand != null && brands.Contains(p.Brand));
         }
 
         // Filter by colors (checkbox)
         if (colors != null && colors.Count > 0)
         {
-            products = products.Where(p => colors.Contains(p.Color));
+            products = products.Where(p => p.Color != null && colors.Any(c => p.Color.Contains(c, StringComparison.OrdinalIgnoreCase)));
         }
 
         // Filter by rating
         if (!string.IsNullOrEmpty(rating) && int.TryParse(rating, out int ratingValue))
         {
-            products = products.Where(p => _context.Reviews
-                .Where(r => r.ProductId == p.Id)
-                .Any() && _context.Reviews
-                .Where(r => r.ProductId == p.Id)
-                .Average(r => r.Rating) >= ratingValue);
+            var ratedProductIds = await _context.Reviews
+                .GroupBy(r => r.ProductId)
+                .Where(g => g.Average(r => r.Rating) >= ratingValue)
+                .Select(g => g.Key)
+                .ToListAsync();
+            products = products.Where(p => ratedProductIds.Contains(p.Id));
         }
 
-        // Sort
-        switch (sortOrder)
+        // Sort (safe on SQLite for decimal Price!)
+        products = sortOrder switch
         {
-            case "name_desc":
-                products = products.OrderByDescending(p => p.Name);
-                break;
-            case "Price":
-                products = products.OrderBy(p => p.Price);
-                break;
-            case "price_desc":
-                products = products.OrderByDescending(p => p.Price);
-                break;
-            default:
-                products = products.OrderBy(p => p.Name);
-                break;
-        }
+            "name_desc" => products.OrderByDescending(p => p.Name),
+            "Price" => products.OrderBy(p => p.Price),
+            "price_desc" => products.OrderByDescending(p => p.Price),
+            "popular" => products.OrderByDescending(p => p.ViewCount),
+            _ => products.OrderBy(p => p.Id)
+        };
 
-        // Get categories for filter sidebar
-        var categories = await _context.Categories.Where(c => c.IsActive).ToListAsync();
-        
-        // Localize category names
-        foreach (var cat in categories)
-        {
-            cat.Name = GetLocalizedCategoryName(cat.Name);
-        }
-        
+        // Get categories and subcategories for TopZone horizontal pill filter
+        var categories = await _context.Categories
+            .Include(c => c.Subcategories.Where(s => s.IsActive))
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.Id)
+            .ToListAsync();
+
         ViewBag.Categories = categories;
+        if (categoryId.HasValue)
+        {
+            var currentCat = categories.FirstOrDefault(c => c.Id == categoryId.Value);
+            ViewBag.CurrentCategoryObj = currentCat;
+            ViewBag.Subcategories = currentCat?.Subcategories?.OrderBy(s => s.Id).ToList() ?? new List<Subcategory>();
+        }
+        else
+        {
+            ViewBag.CurrentCategoryObj = null;
+            ViewBag.Subcategories = new List<Subcategory>();
+        }
 
-        return View(await products.ToListAsync());
+        return View(products.ToList());
     }
 
     private string GetLocalizedCategoryName(string categoryName)
@@ -204,13 +236,22 @@ public class ProductsController : Controller
     [HttpGet]
     public JsonResult Suggest(string term)
     {
+        if (string.IsNullOrWhiteSpace(term))
+        {
+            return Json(Array.Empty<object>());
+        }
+        var cleanTerm = term.Trim();
         var suggestions = _context.Products
-            .Where(p => p.Name.Contains(term))
-            .OrderByDescending(p => p.UpdatedAt)
-            .Take(5)
+            .AsNoTracking()
+            .ToList()
+            .Where(p => p.Name.Contains(cleanTerm, StringComparison.OrdinalIgnoreCase)
+                     || (p.Model != null && p.Model.Contains(cleanTerm, StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(p => p.ViewCount)
+            .Take(6)
             .Select(p => new {
                 id = p.Id,
                 name = p.Name,
+                price = p.Price.ToString("N0") + "₫",
                 image = p.ImageUrl
             })
             .ToList();

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using PhoneStore.Data;
 using PhoneStore.Models;
 using PhoneStore.Services;
+using PhoneStore.ViewModels;
 using X.PagedList;
 
 namespace PhoneStore.Areas.Admin.Controllers;
@@ -25,20 +26,146 @@ public class AdminController : Controller
     // GET: Admin
     public async Task<IActionResult> Index()
     {
-        var totalProducts = await _context.Products.CountAsync();
-        var totalOrders = await _context.Orders.CountAsync();
-        var totalCategories = await _context.Categories.CountAsync();
-        var recentOrders = await _context.Orders
+        var allOrders = await _context.Orders
+            .Include(o => o.OrderItems!)
+                .ThenInclude(oi => oi.Product!)
+                    .ThenInclude(p => p.Category)
             .OrderByDescending(o => o.OrderDate)
-            .Take(5)
             .ToListAsync();
 
-        ViewBag.TotalProducts = totalProducts;
-        ViewBag.TotalOrders = totalOrders;
-        ViewBag.TotalCategories = totalCategories;
-        ViewBag.RecentOrders = recentOrders;
+        var allProducts = await _context.Products
+            .Include(p => p.Category)
+            .ToListAsync();
 
-        return View();
+        var totalCategories = await _context.Categories.CountAsync();
+        var allReviews = await _context.Reviews.ToListAsync();
+        var totalCustomers = await _context.Users.CountAsync();
+
+        var validOrders = allOrders
+            .Where(o => o.Status != "Cancelled" && o.Status != "Hủy")
+            .ToList();
+
+        var today = DateTime.Today;
+        var currentMonthStart = new DateTime(today.Year, today.Month, 1);
+        var lastMonthStart = currentMonthStart.AddMonths(-1);
+
+        var totalRevenue = validOrders.Sum(o => o.TotalAmount);
+        var currentMonthRev = validOrders
+            .Where(o => o.OrderDate >= currentMonthStart)
+            .Sum(o => o.TotalAmount);
+        var lastMonthRev = validOrders
+            .Where(o => o.OrderDate >= lastMonthStart && o.OrderDate < currentMonthStart)
+            .Sum(o => o.TotalAmount);
+
+        double monthlyGrowth = 0;
+        if (lastMonthRev > 0)
+        {
+            monthlyGrowth = (double)((currentMonthRev - lastMonthRev) / lastMonthRev * 100m);
+        }
+        else if (currentMonthRev > 0)
+        {
+            monthlyGrowth = 100;
+        }
+
+        // 30-day daily revenue & orders series
+        var start30 = today.AddDays(-29);
+        var dailyLabels = new List<string>();
+        var dailyRevenue = new List<decimal>();
+        var dailyOrderCounts = new List<int>();
+
+        for (int i = 0; i < 30; i++)
+        {
+            var day = start30.AddDays(i);
+            var dayOrders = validOrders.Where(o => o.OrderDate.Date == day).ToList();
+            dailyLabels.Add(day.ToString("dd/MM"));
+            dailyRevenue.Add(dayOrders.Sum(o => o.TotalAmount));
+            dailyOrderCounts.Add(dayOrders.Count);
+        }
+
+        // Category sales breakdown
+        var validItems = validOrders
+            .Where(o => o.OrderItems != null)
+            .SelectMany(o => o.OrderItems!)
+            .Where(oi => oi.Product != null)
+            .ToList();
+
+        var totalItemRevenue = validItems.Sum(oi => oi.Quantity * oi.UnitPrice);
+
+        var categorySales = validItems
+            .GroupBy(oi => oi.Product!.Category?.Name ?? "Khác")
+            .Select(g =>
+            {
+                var rev = g.Sum(x => x.Quantity * x.UnitPrice);
+                return new CategorySalesItem
+                {
+                    CategoryName = g.Key,
+                    Revenue = rev,
+                    UnitsSold = g.Sum(x => x.Quantity),
+                    SharePercent = totalItemRevenue > 0 ? (double)(rev / totalItemRevenue * 100m) : 0
+                };
+            })
+            .OrderByDescending(c => c.Revenue)
+            .ToList();
+
+        // Top 6 selling products
+        var topProducts = validItems
+            .GroupBy(oi => new
+            {
+                oi.ProductId,
+                Name = oi.Product!.Name,
+                CategoryName = oi.Product!.Category?.Name ?? "",
+                ImageUrl = oi.Product!.ImageUrl
+            })
+            .Select(g => new TopSellingProductItem
+            {
+                ProductId = g.Key.ProductId,
+                ProductName = g.Key.Name,
+                CategoryName = g.Key.CategoryName,
+                ImageUrl = g.Key.ImageUrl,
+                UnitsSold = g.Sum(x => x.Quantity),
+                Revenue = g.Sum(x => x.Quantity * x.UnitPrice)
+            })
+            .OrderByDescending(p => p.Revenue)
+            .Take(6)
+            .ToList();
+
+        var lowStockList = allProducts
+            .Where(p => p.StockQuantity <= 15)
+            .OrderBy(p => p.StockQuantity)
+            .Take(5)
+            .ToList();
+
+        var vm = new AdminDashboardViewModel
+        {
+            TotalRevenue = totalRevenue,
+            CurrentMonthRevenue = currentMonthRev,
+            LastMonthRevenue = lastMonthRev,
+            MonthlyGrowthPercent = Math.Round(monthlyGrowth, 1),
+            TotalOrders = allOrders.Count,
+            ValidOrdersCount = validOrders.Count,
+            PendingOrdersCount = allOrders.Count(o => o.Status == "Pending"),
+            ProcessingOrdersCount = allOrders.Count(o => o.Status == "Processing"),
+            ConfirmedOrdersCount = allOrders.Count(o => o.Status == "Confirmed"),
+            DeliveredOrdersCount = allOrders.Count(o => o.Status == "Delivered"),
+            CancelledOrdersCount = allOrders.Count(o => o.Status == "Cancelled" || o.Status == "Hủy"),
+            AverageOrderValue = validOrders.Count > 0 ? totalRevenue / validOrders.Count : 0m,
+            TotalProducts = allProducts.Count,
+            TotalCategories = totalCategories,
+            TotalStockUnits = allProducts.Sum(p => p.StockQuantity),
+            LowStockCount = allProducts.Count(p => p.StockQuantity <= 15),
+            TotalCustomers = totalCustomers,
+            TotalReviews = allReviews.Count,
+            AverageRating = allReviews.Any() ? Math.Round(allReviews.Average(r => r.Rating), 1) : 0,
+            DailyLabels = dailyLabels,
+            DailyRevenue = dailyRevenue,
+            DailyOrderCounts = dailyOrderCounts,
+            CategorySales = categorySales,
+            TopProducts = topProducts,
+            LowStockProducts = lowStockList,
+            RecentOrders = allOrders.Take(8).ToList()
+        };
+
+        return View(vm);
     }
 
     // GET: Admin/Products
@@ -97,10 +224,13 @@ public class AdminController : Controller
             _context.Add(product);
             await _context.SaveChangesAsync();
             await LogActivity("CreateProduct", "Product", product.Id, $"Admin thêm sản phẩm: {product.Name}");
+            TempData["SuccessMessage"] = $"Đã thêm sản phẩm \"{product.Name}\" thành công.";
             return RedirectToAction(nameof(Products));
         }
 
         ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", product.CategoryId);
+        var subs = await _context.Subcategories.Where(s => s.CategoryId == product.CategoryId).ToListAsync();
+        ViewData["SubcategoryId"] = new SelectList(subs, "Id", "Name", product.SubcategoryId);
         return View(product);
     }
 
@@ -143,35 +273,60 @@ public class AdminController : Controller
 
         if (ModelState.IsValid)
         {
+            var existingProduct = await _context.Products.FindAsync(id);
+            if (existingProduct == null)
+            {
+                return NotFound();
+            }
+
             try
             {
-                // Xử lý upload ảnh
+                // Xử lý upload ảnh mới (giữ nguyên ảnh cũ nếu không tải lên file mới)
                 if (imageFile != null && imageFile.Length > 0)
                 {
-                    // Tạo tên file duy nhất
                     var fileName = Guid.NewGuid().ToString() + Path.GetExtension(imageFile.FileName);
                     var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "products", fileName);
-                    
-                    // Đảm bảo thư mục tồn tại
+
                     var directory = Path.GetDirectoryName(filePath);
                     if (!Directory.Exists(directory))
                     {
                         Directory.CreateDirectory(directory!);
                     }
-                    
-                    // Lưu file
+
                     using (var stream = new FileStream(filePath, FileMode.Create))
                     {
                         await imageFile.CopyToAsync(stream);
                     }
-                    
-                    // Cập nhật đường dẫn ảnh
-                    product.ImageUrl = "/images/products/" + fileName;
+
+                    existingProduct.ImageUrl = "/images/products/" + fileName;
+                }
+                else if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                {
+                    existingProduct.ImageUrl = product.ImageUrl;
                 }
 
-                _context.Update(product);
+                // Chỉ cập nhật các trường chỉnh sửa, giữ nguyên ViewCount & CreatedAt
+                existingProduct.Name = product.Name;
+                existingProduct.Description = product.Description;
+                existingProduct.Price = product.Price;
+                existingProduct.Brand = product.Brand;
+                existingProduct.Model = product.Model;
+                existingProduct.Color = product.Color;
+                existingProduct.Storage = product.Storage;
+                existingProduct.RAM = product.RAM;
+                existingProduct.Screen = product.Screen;
+                existingProduct.Camera = product.Camera;
+                existingProduct.Battery = product.Battery;
+                existingProduct.Processor = product.Processor;
+                existingProduct.StockQuantity = product.StockQuantity;
+                existingProduct.IsFeatured = product.IsFeatured;
+                existingProduct.CategoryId = product.CategoryId;
+                existingProduct.SubcategoryId = product.SubcategoryId;
+                existingProduct.UpdatedAt = DateTime.Now;
+
                 await _context.SaveChangesAsync();
-                await LogActivity("EditProduct", "Product", product.Id, $"Admin sửa sản phẩm: {product.Name}");
+                await LogActivity("EditProduct", "Product", existingProduct.Id, $"Admin sửa sản phẩm: {existingProduct.Name}");
+                TempData["SuccessMessage"] = $"Đã cập nhật sản phẩm \"{existingProduct.Name}\" (Giá: {existingProduct.Price:N0} ₫).";
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -216,10 +371,28 @@ public class AdminController : Controller
             return NotFound();
         }
 
-        // Xóa luôn khi truy cập GET
-        _context.Products.Remove(product);
-        await _context.SaveChangesAsync();
-        await LogActivity("DeleteProduct", "Product", product.Id, $"Admin xóa sản phẩm: {product.Name}");
+        var hasOrders = await _context.OrderItems.AnyAsync(oi => oi.ProductId == product.Id);
+        if (hasOrders)
+        {
+            TempData["ErrorMessage"] = $"Không thể xóa \"{product.Name}\" vì sản phẩm đã xuất hiện trong đơn hàng. Bạn nên đặt Tồn kho = 0 thay vì xóa.";
+            return RedirectToAction(nameof(Products));
+        }
+
+        try
+        {
+            var relatedReviews = await _context.Reviews.Where(r => r.ProductId == product.Id).ToListAsync();
+            if (relatedReviews.Any()) _context.Reviews.RemoveRange(relatedReviews);
+
+            _context.Products.Remove(product);
+            await _context.SaveChangesAsync();
+            await LogActivity("DeleteProduct", "Product", product.Id, $"Admin xóa sản phẩm: {product.Name}");
+            TempData["SuccessMessage"] = $"Đã xóa sản phẩm \"{product.Name}\".";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["ErrorMessage"] = $"Không thể xóa \"{product.Name}\" do đang được liên kết với dữ liệu kho hoặc đơn hàng.";
+        }
+
         return RedirectToAction(nameof(Products));
     }
 
@@ -229,15 +402,7 @@ public class AdminController : Controller
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteProductConfirmed(int id)
     {
-        var product = await _context.Products.FindAsync(id);
-        if (product != null)
-        {
-            _context.Products.Remove(product);
-            await _context.SaveChangesAsync();
-            await LogActivity("DeleteProduct", "Product", product.Id, $"Admin xóa sản phẩm: {product.Name}");
-        }
-
-        return RedirectToAction(nameof(Products));
+        return await DeleteProduct(id);
     }
 
     // GET: Admin/Orders

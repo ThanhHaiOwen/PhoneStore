@@ -1,189 +1,1021 @@
-@import url('https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
-body, .product-card {
-    font-family: 'Roboto', Arial, Helvetica, sans-serif;
-}
-
-.product-title {
-    font-size: 1.1rem;
-    font-weight: 500;
-    color: #222;
-    margin-bottom: 0;
-    line-height: 1.3;
-}
-
-.product-price {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #e83a45;
-    margin-bottom: 0;
-}
-
-.product-old-price {
-    font-size: 1rem;
-    color: #bdbdbd;
-    text-decoration: line-through;
-    margin-left: 6px;
-}
-
-.product-discount {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: #fff;
-    background: #e83a45;
-    border-radius: 6px;
-    padding: 2px 8px;
-    display: inline-block;
-    margin-bottom: 6px;
-}
-
-.product-slogan {
-    font-size: 0.95rem;
-    color: #1976d2;
-    background: #f1f7ff;
-    border-radius: 6px;
-    padding: 2px 8px;
-    display: inline-block;
-    margin-bottom: 6px;
-}
+/* ========================================================
+   PHONESTORE — TOPZONE APPLE AUTHORIZED RESELLER UI
+   ======================================================== */
 
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    font-size: 15px;
+    scroll-behavior: smooth;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    background-color: var(--tz-canvas-bg);
+    color: var(--tz-text-primary);
+    line-height: 1.5;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
 }
 
-/* Product Card Styles */
-.product-card {
-    border-radius: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    padding: 14px 8px 12px 8px;
-    background: #fff;
-    margin-bottom: 16px;
+h1, h2, h3, h4, h5, h6 {
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+a {
+    color: #2997ff;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+a:hover {
+    color: #60b3ff;
+}
+
+.tz-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+/* ========================================================
+   1. TOPZONE SINGLE-TIER BLACK HEADER (#101010)
+   ======================================================== */
+
+.tz-header {
+    background-color: var(--tz-header-bg);
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.tz-header-inner {
+    height: 100%;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    transition: box-shadow 0.2s;
-    height: 100%;
-    border: 1px solid #e0e0e0;
-    min-height: 360px;
+    justify-content: space-between;
+    gap: 16px;
 }
 
-.product-card:hover {
-    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+/* Brand Logo + Apple AAR Divider */
+.tz-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    flex-shrink: 0;
 }
 
-/* Áp dụng cho tất cả card-img-top */
-.card-img-top {
-    width: 100%;
-    height: 300px !important;
-    object-fit: cover !important;
-    object-position: center;
-    background: #f8f8f8;
-    transition: transform 0.3s ease;
-    border-radius: 8px 8px 0 0;
+.tz-brand-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(90deg, #ffffff 0%, #e5e5ea 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
-.product-card .card-img-top {
-    height: 300px !important;
+.tz-brand-name span.tz-dot {
+    background: linear-gradient(135deg, #ff3b30, #ff9500, #34c759, #007aff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
-.product-card:hover .card-img-top {
-    transform: scale(1.05);
+.tz-brand-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.25);
 }
 
-/* Đảm bảo container hình ảnh có kích thước cố định */
-.product-card .position-relative {
-    height: 300px;
-    overflow: hidden;
+.tz-aar-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #ffffff;
+    font-size: 0.72rem;
+    line-height: 1.1;
+    opacity: 0.92;
 }
 
-/* Đảm bảo card có chiều cao đồng nhất */
-.product-card .card-body {
+.tz-aar-badge i {
+    font-size: 1.45rem;
+}
+
+.tz-aar-text {
     display: flex;
     flex-direction: column;
+    font-weight: 500;
+    color: #d2d2d7;
+    font-size: 0.65rem;
+}
+
+/* Center Menu (6 Apple Categories + Wheel) */
+.tz-nav {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
     height: 100%;
 }
 
-.product-card .mt-auto {
-    margin-top: auto !important;
-}
-
-/* Filter styles */
-.list-group-item.active {
-    background-color: #007bff;
-    border-color: #007bff;
-}
-
-.form-check-input:checked {
-    background-color: #007bff;
-    border-color: #007bff;
-}
-
-.product-img-wrapper {
-    width: 100%;
-    height: 180px;
+.tz-nav-item {
+    height: 100%;
     display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.tz-nav-link {
+    height: 100%;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    color: #f5f5f7 !important;
+    font-size: 0.92rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tz-nav-link:hover, .tz-nav-link.active {
+    background-color: #2d2d2d;
+    color: #ffffff !important;
+}
+
+.tz-nav-item.dropdown:hover .dropdown-menu {
+    display: block;
+    margin-top: 0;
+}
+
+.tz-nav-item .dropdown-menu {
+    top: 60px;
+    border-radius: 0 0 14px 14px;
+    border-top: none;
+    padding: 8px;
+    min-width: 210px;
+}
+
+.tz-nav-item .dropdown-item {
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+}
+
+/* Right Action Icons (Search, Cart, Account) */
+.tz-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.tz-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #2f3033;
+    color: #ffffff !important;
+    border: none;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-top: 4px;
-    margin-bottom: 0;
-    padding-top: 0;
-    background: #fff;
+    font-size: 0.95rem;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.product-img, .card-img-top.product-img {
-    width: 180px;
-    height: 180px;
-    max-width: 180px;
-    max-height: 180px;
-    border-radius: 12px;
-    object-fit: contain !important;
-    background: #f7f7f7;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+.tz-icon-btn:hover {
+    background-color: #424245;
+    transform: translateY(-1px);
+}
+
+.tz-icon-btn .cart-badge-count {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    background-color: #ff3b30 !important;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    border: 2px solid #101010;
+    padding: 0.2em 0.5em;
+}
+
+/* TopZone Fullscreen Search Overlay */
+.tz-search-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(12px);
+    z-index: 2000;
+    display: none;
+    padding-top: 80px;
+}
+
+.tz-search-overlay.open {
     display: block;
-    margin: 0 auto;
+    animation: tzFadeIn 0.2s ease;
 }
 
-.product-name {
-    font-weight: 600;
-    font-size: 1.08rem;
-    text-align: center;
-    margin-bottom: 8px;
-    min-height: 44px;
-    color: #222;
+@keyframes tzFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.tz-search-box-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.tz-search-input-group {
+    display: flex;
+    align-items: center;
+    background: #1c1c1e;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 8px 16px;
+    gap: 12px;
+}
+
+.tz-search-input-group input {
+    background: transparent !important;
+    border: none !important;
+    color: #ffffff !important;
+    font-size: 1.05rem;
+    width: 100%;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.tz-search-suggestions {
+    margin-top: 12px;
+    background: #1c1c1e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    overflow: hidden;
+    display: none;
+}
+
+.tz-search-suggestions a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    color: #f5f5f7;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tz-search-suggestions a:hover {
+    background: #2c2c2e;
+    color: #ffffff;
+}
+
+.tz-search-suggestions img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    background: transparent;
+    border-radius: 8px;
+    padding: 2px;
+}
+
+/* ========================================================
+   2. HERO BANNER (FULL-WIDTH EDGE-TO-EDGE)
+   ======================================================== */
+
+.tz-hero-wrap {
+    width: 100%;
+    background-color: #000000;
+    position: relative;
+}
+
+.tz-hero-swiper {
+    width: 100%;
+}
+
+.tz-hero-swiper .swiper-slide img {
+    width: 100%;
+    height: auto;
+    max-height: 480px;
+    object-fit: cover;
+    display: block;
+}
+
+.tz-hero-swiper .swiper-button-next,
+.tz-hero-swiper .swiper-button-prev {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(41, 41, 41, 0.65);
+    backdrop-filter: blur(6px);
+    color: #ffffff !important;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.tz-hero-swiper .swiper-button-next:after,
+.tz-hero-swiper .swiper-button-prev:after {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.tz-hero-swiper .swiper-button-next:hover,
+.tz-hero-swiper .swiper-button-prev:hover {
+    background: rgba(16, 16, 16, 0.9);
+    transform: scale(1.06);
+}
+
+.tz-hero-swiper .swiper-pagination-bullet {
+    width: 8px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.45);
+    opacity: 1;
+}
+
+.tz-hero-swiper .swiper-pagination-bullet-active {
+    background: #0071e3;
+    width: 24px;
+    border-radius: 4px;
+}
+
+/* ========================================================
+   3. TOPZONE 6-TILE APPLE CATEGORY GRID
+   ======================================================== */
+
+.tz-cat-grid-section {
+    padding: 40px 0 24px 0;
+}
+
+.tz-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 18px;
+}
+
+@media (max-width: 991.98px) {
+    .tz-cat-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
 }
 
 @media (max-width: 575.98px) {
-    .product-img-wrapper {
-        width: 160px;
-        height: 160px;
-    }
-    .product-img, .card-img-top.product-img {
-        width: 140px;
-        height: 140px;
-        max-width: 140px;
-        max-height: 140px;
+    .tz-cat-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
     }
 }
 
-.product-info {
+.tz-cat-tile {
+    background-color: var(--tz-surface-bg);
+    border-radius: 16px;
+    padding: 18px 12px 16px;
+    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    justify-content: space-between;
+    text-decoration: none !important;
+    border: 1px solid transparent;
+    transition: all 0.25s ease;
+}
+
+.tz-cat-tile:hover {
+    background-color: var(--tz-surface-hover);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    transform: translateY(-4px);
+}
+
+.tz-cat-tile-img {
     width: 100%;
+    height: 112px;
+    background: transparent;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.tz-cat-tile-img img {
+    max-width: 100%;
+    max-height: 100px;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
+    transition: transform 0.3s ease;
+}
+
+.tz-cat-tile:hover .tz-cat-tile-img img {
+    transform: scale(1.07);
+}
+
+.tz-cat-tile-name {
+    color: #ffffff;
+    font-size: 0.96rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+/* ========================================================
+   4. TOPZONE APPLE ECOSYSTEM SHOWCASE SECTIONS
+   ======================================================== */
+
+.tz-showcase-section {
+    padding: 36px 0 20px 0;
+}
+
+.tz-section-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.tz-section-title {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 2.3rem;
+    font-weight: 700;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    letter-spacing: -0.02em;
+}
+
+.tz-section-title:hover {
+    color: #e5e5ea !important;
+}
+
+.tz-section-title i.fa-apple {
+    font-size: 2.4rem;
+}
+
+.tz-view-all-wrap {
+    text-align: center;
+    margin-top: 22px;
+}
+
+.tz-view-all-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #ffffff !important;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 9px 26px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.tz-view-all-btn:hover {
+    background: #ffffff;
+    color: #101010 !important;
+    border-color: #ffffff;
+}
+
+/* ========================================================
+   5. TOPZONE PRODUCT CARD (.tz-product-card)
+   ======================================================== */
+
+.tz-product-card {
+    background-color: var(--tz-surface-bg);
+    border-radius: 24px;
+    padding: 20px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    transition: all 0.28s cubic-bezier(0.165, 0.84, 0.44, 1);
+    text-align: center;
+}
+
+.tz-product-card:hover {
+    background-color: #2b2b2d;
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+    transform: translateY(-4px);
+}
+
+.tz-card-top-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    min-height: 24px;
+}
+
+.tz-badge-new {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--tz-promo-orange);
+    border: 1px solid var(--tz-promo-orange);
+    border-radius: 999px;
+    padding: 2px 10px;
+}
+
+.tz-badge-installment {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #d2d2d7;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    padding: 2px 8px;
+}
+
+.tz-card-img-box {
+    width: 100%;
+    height: 225px;
+    background-color: transparent;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+
+.tz-card-img-box img {
+    max-width: 100%;
+    max-height: 205px;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45));
+    transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.tz-product-card:hover .tz-card-img-box img {
+    transform: scale(1.07) translateY(-3px);
+    filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.58));
+}
+
+.tz-card-title {
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: #ffffff !important;
+    margin-bottom: 10px;
+    line-height: 1.4;
+    min-height: 42px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tz-card-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.tz-price-now {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.tz-price-old {
+    font-size: 0.85rem;
+    color: #98989d;
+    text-decoration: line-through;
+}
+
+.tz-price-percent {
+    font-size: 0.82rem;
+    color: #d2d2d7;
+    font-weight: 500;
+}
+
+.tz-promo-note {
+    font-size: 0.78rem;
+    color: var(--tz-promo-orange);
+    font-weight: 500;
+    margin-bottom: 14px;
+}
+
+.tz-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.tz-btn-buy {
+    background-color: var(--tz-apple-blue);
+    color: #ffffff !important;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    flex: 1;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.tz-btn-buy:hover {
+    background-color: var(--tz-apple-blue-hover);
+    transform: translateY(-1px);
+}
+
+.tz-btn-cart-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.tz-btn-cart-icon:hover {
+    background: #ffffff;
+    color: #101010 !important;
+}
+
+/* Showcase Slider Arrows */
+.tz-product-swiper {
+    padding: 8px 4px 36px 4px;
+}
+
+.tz-product-swiper .swiper-button-next,
+.tz-product-swiper .swiper-button-prev {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(16, 16, 16, 0.75);
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tz-product-swiper .swiper-button-next:after,
+.tz-product-swiper .swiper-button-prev:after {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tz-product-swiper .swiper-pagination-bullet {
+    background: rgba(255, 255, 255, 0.35);
+    opacity: 1;
+}
+
+.tz-product-swiper .swiper-pagination-bullet-active {
+    background: #ffffff;
+}
+
+/* ========================================================
+   6. AAR POLICY BAR & TESTIMONIALS
+   ======================================================== */
+
+.tz-policy-bar {
+    background-color: #2c2c2e;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 36px 0;
+    margin-top: 40px;
+}
+
+.tz-policy-item {
+    text-align: center;
+    padding: 12px;
+}
+
+.tz-policy-item i {
+    font-size: 2rem;
+    color: #ffffff;
+    margin-bottom: 14px;
+    opacity: 0.92;
+}
+
+.tz-policy-item p {
+    font-size: 0.9rem;
+    color: #e5e5ea;
+    margin: 0 auto;
+    max-width: 190px;
+    line-height: 1.4;
+}
+
+/* Promo Banner for Lucky Wheel */
+.tz-wheel-banner {
+    background: linear-gradient(135deg, #1c1c1e 0%, #2c2c2e 55%, #1d2b44 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 24px;
+    padding: 28px 32px;
+    margin: 24px 0 40px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+/* ========================================================
+   7. CATEGORY / PRODUCT LISTING PAGE (TOPZONE HORIZONTAL FILTER)
+   ======================================================== */
+
+.tz-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 28px 0 32px 0;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tz-series-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tz-series-pill {
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #d2d2d7 !important;
+    background: #323232;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.2s ease;
+}
+
+.tz-series-pill:hover {
+    color: #ffffff !important;
+    background: #2a2a2c;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.tz-series-pill.active {
+    background: #ffffff;
+    color: #101010 !important;
+    font-weight: 600;
+    border-color: #ffffff;
+}
+
+.tz-filter-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tz-select-pill {
+    background-color: #2c2c2e;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.88rem;
+}
+
+/* ========================================================
+   8. PRODUCT DETAIL PAGE (APPLE/TOPZONE LUXURY)
+   ======================================================== */
+
+.tz-detail-gallery {
+    background: radial-gradient(circle at 50% 45%, #3c3c3e 0%, #262628 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    padding: 32px 24px 40px;
+    text-align: center;
+    position: sticky;
+    top: 84px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+}
+
+.tz-detail-gallery img {
+    max-height: 440px;
+    max-width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.52));
+}
+
+.tz-capacity-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tz-capacity-group input[type="radio"] {
+    display: none;
+}
+
+.tz-capacity-group label {
+    cursor: pointer;
+    background: #2c2c2e;
+    border: 1.5px solid #48484a;
+    color: #f5f5f7;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.tz-capacity-group input[type="radio"]:checked + label {
+    border-color: #0071e3;
+    background: rgba(0, 113, 227, 0.16);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 0 0 1px #0071e3;
+}
+
+.tz-color-swatches {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.tz-color-swatches input[type="radio"] {
+    display: none;
+}
+
+.tz-color-swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    display: inline-block;
+    position: relative;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tz-color-swatches input[type="radio"]:checked + .tz-color-swatch {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 3px #0071e3;
+    transform: scale(1.08);
+}
+
+.tz-promo-box {
+    background: #2c2c2e;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 18px 20px;
+}
+
+.tz-detail-buy-btn {
+    background: var(--tz-apple-blue);
+    color: #ffffff !important;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    width: 100%;
+    transition: all 0.2s ease;
+}
+
+.tz-detail-buy-btn:hover {
+    background: var(--tz-apple-blue-hover);
+    transform: translateY(-1px);
+}
+
+.tz-detail-cart-btn {
+    background: #2c2c2e;
+    color: #ffffff !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    width: 100%;
+    transition: all 0.2s ease;
+}
+
+.tz-detail-cart-btn:hover {
+    background: #ffffff;
+    color: #101010 !important;
+    border-color: #ffffff;
+}
+
+.tz-nav-tabs {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tz-nav-tabs .nav-link {
+    color: #a1a1a6;
+    border: none;
+    padding: 12px 24px;
+    font-weight: 600;
+    background: transparent;
+}
+
+.tz-nav-tabs .nav-link:hover {
+    color: #ffffff;
+}
+
+.tz-nav-tabs .nav-link.active {
+    color: #ffffff;
+    background: transparent;
+    border-bottom: 2px solid #0071e3;
+}
+
+/* ========================================================
+   9. FOOTER (#101010) & MOBILE BOTTOM BAR
+   ======================================================== */
+
+.tz-footer {
+    background-color: var(--tz-footer-bg);
+    color: #a1a1a6;
+    padding: 52px 0 30px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tz-footer h6 {
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.tz-footer-link {
+    color: #a1a1a6 !important;
+    font-size: 0.85rem;
+    display: inline-block;
+    padding: 4px 0;
+}
+
+.tz-footer-link:hover {
+    color: #ffffff !important;
+    text-decoration: underline;
+}
+
+.tz-social-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #242426;
+    color: #d2d2d7 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.tz-social-btn:hover {
+    background: var(--tz-apple-blue);
+    color: #ffffff !important;
+}
+
+/* Mobile Drawer & Bottom Nav */
+.mobile-bottom-nav {
+    z-index: 1050;
+    background-color: rgba(16, 16, 16, 0.94) !important;
+    backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.bottom-nav-item {
+    flex: 1;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #a1a1a6 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.bottom-nav-item:hover, .bottom-nav-item.active {
+    color: #ffffff !important;
+}
+
+@media (max-width: 991.98px) {
+    body {
+        padding-bottom: 68px;
+    }
+    .cart-toast-container {
+        bottom: 75px !important;
+    }
+    .tz-section-title {
+        font-size: 1.7rem;
+    }
 }

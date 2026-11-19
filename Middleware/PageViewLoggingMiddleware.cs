@@ -32,24 +32,19 @@ namespace PhoneStore.Middleware
             {
                 await _next(context);
 
-                // Chỉ log các request thành công
-                if (context.Response.StatusCode == 200)
+                // Chỉ log các request GET thành công (tránh dùng scoped DbContext trong Task.Run gây ObjectDisposedException)
+                if (context.Response.StatusCode == 200 && HttpMethods.IsGet(context.Request.Method))
                 {
                     var pageTitle = GetPageTitle(context);
                     var loadTime = (int)(DateTime.UtcNow - startTime).TotalMilliseconds;
-
-                    // Log page view trong background để không ảnh hưởng đến performance
-                    _ = Task.Run(async () =>
+                    try
                     {
-                        try
-                        {
-                            await pageViewLogService.LogPageViewAsync(context, pageTitle, loadTime);
-                        }
-                        catch (Exception ex)
-                        {
-                            _logger.LogError(ex, "Error logging page view");
-                        }
-                    });
+                        await pageViewLogService.LogPageViewAsync(context, pageTitle, loadTime);
+                    }
+                    catch
+                    {
+                        // Bỏ qua lỗi phụ khi log page view (ví dụ session chưa sẵn sàng)
+                    }
                 }
 
                 memoryStream.Position = 0;

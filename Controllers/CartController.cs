@@ -118,9 +118,32 @@ public class CartController : Controller
             HttpContext.Session.SetString("Cart", System.Text.Json.JsonSerializer.Serialize(cartData));
         }
 
-        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest" || Request.Headers["Accept"].ToString().Contains("application/json"))
         {
-            return Json(new { success = true, message = "Sản phẩm đã được thêm vào giỏ hàng!" });
+            int totalCount = 0;
+            if (userId != null)
+            {
+                totalCount = await _context.CartItems.Where(ci => ci.UserId == userId).SumAsync(ci => ci.Quantity);
+            }
+            else
+            {
+                var cartStr = HttpContext.Session.GetString("Cart");
+                if (!string.IsNullOrEmpty(cartStr))
+                {
+                    var cData = System.Text.Json.JsonSerializer.Deserialize<Dictionary<int, int>>(cartStr);
+                    totalCount = cData != null ? cData.Values.Sum() : 0;
+                }
+            }
+
+            return Json(new { 
+                success = true, 
+                message = "Đã thêm vào giỏ hàng thành công!",
+                cartCount = totalCount,
+                productId = product.Id,
+                productName = product.Name,
+                productPrice = product.Price.ToString("N0") + " ₫",
+                productImage = !string.IsNullOrEmpty(product.ImageUrl) ? product.ImageUrl : "/images/products/default.png"
+            });
         }
         TempData["SuccessMessage"] = "Sản phẩm đã được thêm vào giỏ hàng!";
         return RedirectToAction(nameof(Index));
@@ -170,6 +193,11 @@ public class CartController : Controller
             }
         }
 
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest" || Request.Headers["Accept"].ToString().Contains("application/json"))
+        {
+            return Json(new { success = true });
+        }
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -203,6 +231,11 @@ public class CartController : Controller
         }
 
         TempData["SuccessMessage"] = "Sản phẩm đã được xóa khỏi giỏ hàng!";
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest" || Request.Headers["Accept"].ToString().Contains("application/json"))
+        {
+            return Json(new { success = true });
+        }
+
         return RedirectToAction(nameof(Index));
     }
 
@@ -228,6 +261,11 @@ public class CartController : Controller
         }
 
         TempData["SuccessMessage"] = "Giỏ hàng đã được làm trống!";
+        if (Request.Headers["X-Requested-With"] == "XMLHttpRequest" || Request.Headers["Accept"].ToString().Contains("application/json"))
+        {
+            return Json(new { success = true });
+        }
+
         return RedirectToAction(nameof(Index));
     }
 

@@ -32,7 +32,7 @@ namespace PhoneStore.ViewModels
         public string? VoucherCode { get; set; }
 
         [Display(Name = "Phương thức thanh toán")]
-        public string paymentMethod { get; set; }
+        public string paymentMethod { get; set; } = "cod";
 
         public List<PhoneStore.Models.CartItem> CartItems { get; set; } = new List<PhoneStore.Models.CartItem>();
 

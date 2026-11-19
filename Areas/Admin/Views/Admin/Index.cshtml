@@ -1,325 +1,459 @@
+@model PhoneStore.ViewModels.AdminDashboardViewModel
+@using System.Text.Json
 @{
-    ViewData["Title"] = "Admin Dashboard";
+    ViewData["Title"] = "Bảng điều khiển";
     var isAdmin = User.IsInRole("Admin");
-    var isWarehouseStaff = User.IsInRole("WarehouseStaff");
+
+    string FormatShortVnd(decimal v)
+    {
+        if (v >= 1_000_000_000m) return $"{v / 1_000_000_000m:0.##} tỷ ₫";
+        if (v >= 1_000_000m) return $"{v / 1_000_000m:0.#} tr ₫";
+        return $"{v:N0} ₫";
+    }
 }
 
-<div class="container-fluid py-4">
-    <div class="row">
-        <div class="col-12">
-            <h2 class="mb-4">
-                <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
-            </h2>
-            
-            @if (isWarehouseStaff && !isAdmin)
-            {
-                <div class="alert alert-info alert-dismissible fade show" role="alert">
-                    <i class="fas fa-info-circle me-2"></i>
-                    <strong>Chế độ xem:</strong> Bạn đang truy cập với quyền Nhân viên kho. Bạn chỉ có thể xem thông tin và quản lý kho hàng.
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            }
-        </div>
+<!-- Page Title Bar -->
+<div class="adm-page-header">
+    <div>
+        <h1 class="adm-page-title">Tổng quan kinh doanh</h1>
+        <p class="adm-page-sub">Cập nhật dữ liệu đơn hàng, doanh thu và tồn kho hệ sinh thái Apple hôm nay (@DateTime.Now.ToString("dd/MM/yyyy")).</p>
     </div>
-
-    <!-- Thống kê tổng quan -->
-    <div class="row mb-4">
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Tổng sản phẩm
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalProducts</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-box fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Tổng đơn hàng
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalOrders</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-info shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                Danh mục
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalCategories</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-list fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-warning shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                Quản lý
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">Hệ thống</div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-cogs fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="d-flex align-items-center gap-2">
+        <a asp-area="Admin" asp-controller="Statistics" asp-action="Index" class="adm-btn">
+            <i class="fas fa-chart-bar"></i>
+            <span>Báo cáo chi tiết</span>
+        </a>
+        <a asp-area="Admin" asp-controller="Admin" asp-action="Orders" class="adm-btn adm-btn-primary">
+            <i class="fas fa-receipt"></i>
+            <span>Xử lý đơn hàng</span>
+        </a>
     </div>
-
-    <!-- Các chức năng quản lý -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">
-                        <i class="fas fa-tools me-2"></i>Quản lý hệ thống
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <div class="card h-100 border-0 shadow-sm">
-                                <div class="card-body text-center">
-                                    <i class="fas fa-box fa-3x text-primary mb-3"></i>
-                                    <h5 class="card-title">Quản lý sản phẩm</h5>
-                                    <p class="card-text">
-                                        @if (isAdmin)
-                                        {
-                                            <span>Thêm, sửa, xóa và quản lý sản phẩm trong hệ thống</span>
-                                        }
-                                        else
-                                        {
-                                            <span>Xem danh sách sản phẩm trong hệ thống</span>
-                                        }
-                                    </p>
-                                    <a asp-action="Products" class="btn btn-primary">
-                                        <i class="fas fa-arrow-right me-2"></i>Vào quản lý
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <div class="card h-100 border-0 shadow-sm">
-                                <div class="card-body text-center">
-                                    <i class="fas fa-shopping-cart fa-3x text-success mb-3"></i>
-                                    <h5 class="card-title">Quản lý đơn hàng</h5>
-                                    <p class="card-text">
-                                        @if (isAdmin)
-                                        {
-                                            <span>Xem và cập nhật trạng thái đơn hàng của khách hàng</span>
-                                        }
-                                        else
-                                        {
-                                            <span>Xem danh sách đơn hàng của khách hàng</span>
-                                        }
-                                    </p>
-                                    <a asp-action="Orders" class="btn btn-success">
-                                        <i class="fas fa-arrow-right me-2"></i>Vào quản lý
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4 mb-3">
-                            <div class="card h-100 border-0 shadow-sm">
-                                <div class="card-body text-center">
-                                    <i class="fas fa-tags fa-3x text-warning mb-3"></i>
-                                    <h5 class="card-title">Quản lý danh mục</h5>
-                                    <p class="card-text">
-                                        @if (isAdmin)
-                                        {
-                                            <span>Thêm, sửa, xóa và quản lý danh mục sản phẩm</span>
-                                        }
-                                        else
-                                        {
-                                            <span>Xem danh sách danh mục sản phẩm</span>
-                                        }
-                                    </p>
-                                    <a asp-action="Categories" class="btn btn-warning">
-                                        <i class="fas fa-arrow-right me-2"></i>Vào quản lý
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        @if (isAdmin)
-                        {
-                            <div class="col-md-4 mb-3">
-                                <div class="card h-100 border-0 shadow-sm">
-                                    <div class="card-body text-center">
-                                        <i class="fas fa-users-cog fa-3x text-info mb-3"></i>
-                                        <h5 class="card-title">Quản lý Roles</h5>
-                                        <p class="card-text">Quản lý vai trò người dùng trong hệ thống</p>
-                                        <a asp-action="Roles" class="btn btn-info">
-                                            <i class="fas fa-arrow-right me-2"></i>Vào quản lý
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        }
-                        @if (isWarehouseStaff)
-                        {
-                            <div class="col-md-4 mb-3">
-                                <div class="card h-100 border-0 shadow-sm">
-                                    <div class="card-body text-center">
-                                        <i class="fas fa-warehouse fa-3x text-info mb-3"></i>
-                                        <h5 class="card-title">Quản lý kho</h5>
-                                        <p class="card-text">Quản lý phiếu nhập kho và lịch sử giao dịch</p>
-                                        <a asp-controller="Inventory" asp-action="Index" class="btn btn-info">
-                                            <i class="fas fa-arrow-right me-2"></i>Vào quản lý
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Đơn hàng gần đây -->
-    @if (ViewBag.RecentOrders != null && ((List<PhoneStore.Models.Order>)ViewBag.RecentOrders).Count > 0)
-    {
-        <div class="row">
-            <div class="col-12">
-                <div class="card shadow">
-                    <div class="card-header bg-info text-white">
-                        <h5 class="mb-0">
-                            <i class="fas fa-clock me-2"></i>Đơn hàng gần đây
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Mã đơn hàng</th>
-                                        <th>Khách hàng</th>
-                                        <th>Tổng tiền</th>
-                                        <th>Trạng thái</th>
-                                        <th>Ngày đặt</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var order in (List<PhoneStore.Models.Order>)ViewBag.RecentOrders)
-                                    {
-                                        <tr>
-                                            <td>#@order.Id</td>
-                                            <td>@order.CustomerName</td>
-                                            <td>@order.TotalAmount.ToString("N0") ₫</td>
-                                            <td>
-                                                @switch (order.Status)
-                                                {
-                                                    case "Pending":
-                                                        <span class="badge bg-warning">Chờ xử lý</span>
-                                                        break;
-                                                    case "Processing":
-                                                        <span class="badge bg-info">Đang xử lý</span>
-                                                        break;
-                                                    case "Shipped":
-                                                        <span class="badge bg-primary">Đã gửi</span>
-                                                        break;
-                                                    case "Delivered":
-                                                        <span class="badge bg-success">Đã giao</span>
-                                                        break;
-                                                    case "Cancelled":
-                                                        <span class="badge bg-danger">Đã hủy</span>
-                                                        break;
-                                                    default:
-                                                        <span class="badge bg-secondary">@order.Status</span>
-                                                        break;
-                                                }
-                                            </td>
-                                            <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
 </div>
 
-<style>
-.border-left-primary {
-    border-left: 0.25rem solid #4e73df !important;
-}
+<!-- 4 Grounded KPI Cards -->
+<div class="adm-kpi-grid">
+    <div class="adm-kpi-card">
+        <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Tổng doanh thu (đơn hợp lệ)</span>
+            <i class="fas fa-wallet adm-kpi-icon"></i>
+        </div>
+        <div class="adm-kpi-value">@Model.TotalRevenue.ToString("N0") ₫</div>
+        <div class="adm-kpi-meta">
+            @if (Model.MonthlyGrowthPercent >= 0)
+            {
+                <span class="adm-delta-up">+@Model.MonthlyGrowthPercent.ToString("0.#")%</span>
+            }
+            else
+            {
+                <span class="adm-delta-down">@Model.MonthlyGrowthPercent.ToString("0.#")%</span>
+            }
+            <span>Tháng này: <strong class="text-dark adm-num">@FormatShortVnd(Model.CurrentMonthRevenue)</strong></span>
+        </div>
+    </div>
 
-.border-left-success {
-    border-left: 0.25rem solid #1cc88a !important;
-}
+    <div class="adm-kpi-card">
+        <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Đơn hàng</span>
+            <i class="fas fa-shopping-bag adm-kpi-icon"></i>
+        </div>
+        <div class="adm-kpi-value">@Model.ValidOrdersCount <span class="fs-6 fw-normal text-muted">/ @Model.TotalOrders</span></div>
+        <div class="adm-kpi-meta">
+            @if (Model.PendingOrdersCount > 0)
+            {
+                <span class="adm-delta-warn">@Model.PendingOrdersCount chờ xử lý</span>
+            }
+            <span>@Model.DeliveredOrdersCount đã giao • @Model.CancelledOrdersCount đã hủy</span>
+        </div>
+    </div>
 
-.border-left-info {
-    border-left: 0.25rem solid #36b9cc !important;
-}
+    <div class="adm-kpi-card">
+        <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Giá trị đơn trung bình</span>
+            <i class="fas fa-calculator adm-kpi-icon"></i>
+        </div>
+        <div class="adm-kpi-value">@Model.AverageOrderValue.ToString("N0") ₫</div>
+        <div class="adm-kpi-meta">
+            <span>@Model.TotalCustomers tài khoản • @Model.TotalReviews đánh giá (@Model.AverageRating.ToString("0.0")★)</span>
+        </div>
+    </div>
 
-.border-left-warning {
-    border-left: 0.25rem solid #f6c23e !important;
-}
+    <div class="adm-kpi-card">
+        <div class="adm-kpi-top">
+            <span class="adm-kpi-label">Sản phẩm &amp; Tồn kho</span>
+            <i class="fas fa-cubes adm-kpi-icon"></i>
+        </div>
+        <div class="adm-kpi-value">@Model.TotalProducts <span class="fs-6 fw-normal text-muted">SKU</span></div>
+        <div class="adm-kpi-meta">
+            @if (Model.LowStockCount > 0)
+            {
+                <span class="adm-delta-warn">@Model.LowStockCount sắp hết</span>
+            }
+            <span>Tổng tồn: <strong class="text-dark adm-num">@Model.TotalStockUnits.ToString("N0")</strong> máy</span>
+        </div>
+    </div>
+</div>
 
-.text-gray-300 {
-    color: #dddfeb !important;
-}
+<!-- Main Analytics Charts Row -->
+<div class="row g-3 mb-4">
+    <!-- Left: 30-Day Revenue & Order Trend -->
+    <div class="col-xl-8">
+        <div class="adm-card h-100">
+            <div class="adm-card-header flex-wrap">
+                <div>
+                    <h2 class="adm-card-title">Biến động doanh thu 30 ngày gần nhất</h2>
+                    <p class="adm-card-sub">Tính trên các đơn hàng không bị hủy, cập nhật theo thời gian thực.</p>
+                </div>
+                <div class="adm-seg" role="group" aria-label="Chọn chỉ số biểu đồ">
+                    <button type="button" class="active" data-metric="revenue">Doanh thu (₫)</button>
+                    <button type="button" data-metric="orders">Số đơn hàng</button>
+                </div>
+            </div>
+            <div class="adm-card-body">
+                <div style="position: relative; height: 300px;">
+                    <canvas id="admRevenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 
-.text-gray-800 {
-    color: #5a5c69 !important;
-}
+    <!-- Right: Category Sales Breakdown -->
+    <div class="col-xl-4">
+        <div class="adm-card h-100 d-flex flex-column">
+            <div class="adm-card-header">
+                <div>
+                    <h2 class="adm-card-title">Doanh thu theo dòng Apple</h2>
+                    <p class="adm-card-sub">Phân bổ tỷ trọng theo danh mục sản phẩm</p>
+                </div>
+            </div>
+            <div class="adm-card-body d-flex flex-column justify-content-between flex-grow-1">
+                @if (Model.CategorySales.Any())
+                {
+                    <div style="position: relative; height: 175px;" class="mb-3">
+                        <canvas id="admCategoryChart"></canvas>
+                    </div>
+                    <div>
+                        @{
+                            var catColors = new[] { "#111827", "#2563eb", "#0891b2", "#059669", "#d97706", "#6b7280" };
+                            int cIdx = 0;
+                        }
+                        @foreach (var cat in Model.CategorySales)
+                        {
+                            var barColor = catColors[cIdx % catColors.Length];
+                            cIdx++;
+                            <div class="adm-cat-row">
+                                <div class="d-flex justify-content-between align-items-baseline small">
+                                    <span class="fw-medium text-dark">@cat.CategoryName <span class="text-muted">(@cat.UnitsSold sp)</span></span>
+                                    <span class="adm-num fw-semibold text-dark">@FormatShortVnd(cat.Revenue) <span class="text-muted fw-normal">(@cat.SharePercent.ToString("0.0")%)</span></span>
+                                </div>
+                                <div class="adm-cat-bar-bg">
+                                    <div class="adm-cat-bar-fill" style="width: @Math.Max(cat.SharePercent, 2).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%; background-color: @barColor;"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center text-muted py-5">Chưa có dữ liệu bán hàng theo danh mục.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
 
-.font-weight-bold {
-    font-weight: 700 !important;
-}
+<!-- Operational Row: Recent Orders + Top Sellers & Low Stock -->
+<div class="row g-3">
+    <!-- Recent Orders Table -->
+    <div class="col-xl-8">
+        <div class="adm-card">
+            <div class="adm-card-header">
+                <div>
+                    <h2 class="adm-card-title">Đơn hàng gần đây</h2>
+                    <p class="adm-card-sub">8 đơn hàng mới nhất trong hệ thống</p>
+                </div>
+                <a asp-area="Admin" asp-controller="Admin" asp-action="Orders" class="adm-btn adm-btn-sm">
+                    Xem tất cả (@Model.TotalOrders)
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="adm-table">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Sản phẩm</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Ngày đặt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.RecentOrders.Any())
+                        {
+                            foreach (var order in Model.RecentOrders)
+                            {
+                                var statusCls = order.Status switch
+                                {
+                                    "Delivered" => "adm-status-delivered",
+                                    "Confirmed" => "adm-status-confirmed",
+                                    "Processing" => "adm-status-processing",
+                                    "Pending" => "adm-status-pending",
+                                    "Cancelled" or "Hủy" => "adm-status-cancelled",
+                                    _ => "adm-status-neutral"
+                                };
+                                var statusLabel = order.Status switch
+                                {
+                                    "Delivered" => "Đã giao",
+                                    "Confirmed" => "Đã xác nhận",
+                                    "Processing" => "Đang xử lý",
+                                    "Pending" => "Chờ xử lý",
+                                    "Cancelled" or "Hủy" => "Đã hủy",
+                                    _ => order.Status
+                                };
+                                var firstItem = order.OrderItems?.FirstOrDefault();
+                                var extraItems = (order.OrderItems?.Count ?? 0) - 1;
+                                <tr>
+                                    <td class="adm-num fw-semibold">#@order.Id</td>
+                                    <td>
+                                        <div class="fw-medium text-dark">@order.CustomerName</div>
+                                        <div class="text-muted" style="font-size: 12px;">@order.PhoneNumber</div>
+                                    </td>
+                                    <td>
+                                        @if (firstItem?.Product != null)
+                                        {
+                                            <div class="text-dark" style="max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="@firstItem.Product.Name">
+                                                @firstItem.Product.Name <span class="text-muted">×@firstItem.Quantity</span>
+                                            </div>
+                                            @if (extraItems > 0)
+                                            {
+                                                <div class="text-muted" style="font-size: 11.5px;">+@extraItems sản phẩm khác</div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                    <td class="text-end adm-num fw-semibold">@order.TotalAmount.ToString("N0") ₫</td>
+                                    <td><span class="adm-status @statusCls">@statusLabel</span></td>
+                                    <td class="text-end adm-num text-muted" style="font-size: 12.5px;">
+                                        @order.OrderDate.ToString("dd/MM/yyyy")
+                                        <div style="font-size: 11px;">@order.OrderDate.ToString("HH:mm")</div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Chưa có đơn hàng nào.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-.text-xs {
-    font-size: 0.7rem;
-}
+    <!-- Right Column: Top Selling + Low Stock -->
+    <div class="col-xl-4 d-flex flex-column gap-3">
+        <!-- Top Selling Products -->
+        <div class="adm-card">
+            <div class="adm-card-header">
+                <div>
+                    <h2 class="adm-card-title">Sản phẩm bán chạy</h2>
+                    <p class="adm-card-sub">Xếp hạng theo doanh thu thực tế</p>
+                </div>
+                <a asp-area="Admin" asp-controller="Admin" asp-action="Products" class="adm-btn adm-btn-sm">Kho SP</a>
+            </div>
+            <div class="adm-card-body">
+                @if (Model.TopProducts.Any())
+                {
+                    foreach (var p in Model.TopProducts)
+                    {
+                        <div class="adm-rank-item">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <img src="@(string.IsNullOrEmpty(p.ImageUrl) ? "/images/products/clean/iphone-16-pro-max.png" : p.ImageUrl)"
+                                     alt="@p.ProductName" class="adm-thumb" />
+                                <div class="min-w-0">
+                                    <div class="fw-medium text-dark text-truncate" style="max-width: 195px;" title="@p.ProductName">@p.ProductName</div>
+                                    <div class="text-muted" style="font-size: 12px;">@p.CategoryName • Đã bán <strong class="text-dark adm-num">@p.UnitsSold</strong></div>
+                                </div>
+                            </div>
+                            <div class="text-end adm-num fw-semibold text-dark text-nowrap" style="font-size: 13px;">
+                                @FormatShortVnd(p.Revenue)
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-muted text-center py-3">Chưa có dữ liệu sản phẩm bán chạy.</div>
+                }
+            </div>
+        </div>
 
-.text-uppercase {
-    text-transform: uppercase !important;
-}
+        <!-- Low Stock Alert Card -->
+        <div class="adm-card">
+            <div class="adm-card-header">
+                <div>
+                    <h2 class="adm-card-title">Cần nhập thêm hàng</h2>
+                    <p class="adm-card-sub">Các mẫu tồn kho ≤ 15 sản phẩm</p>
+                </div>
+                <a asp-area="Admin" asp-controller="Inventory" asp-action="Index" class="adm-btn adm-btn-sm">Nhập kho</a>
+            </div>
+            <div class="adm-card-body">
+                @if (Model.LowStockProducts.Any())
+                {
+                    foreach (var item in Model.LowStockProducts)
+                    {
+                        <div class="adm-rank-item">
+                            <div class="min-w-0">
+                                <div class="fw-medium text-dark text-truncate" style="max-width: 230px;" title="@item.Name">@item.Name</div>
+                                <div class="text-muted" style="font-size: 12px;">@item.Category?.Name</div>
+                            </div>
+                            <span class="adm-status @(item.StockQuantity == 0 ? "adm-status-cancelled" : "adm-status-pending") adm-num">
+                                Còn @item.StockQuantity
+                            </span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-muted small mb-0">Tất cả sản phẩm đều có mức tồn kho an toàn.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
 
-.card {
-    border-radius: 15px;
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-}
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const labels = @Html.Raw(JsonSerializer.Serialize(Model.DailyLabels));
+            const revenueData = @Html.Raw(JsonSerializer.Serialize(Model.DailyRevenue));
+            const orderData = @Html.Raw(JsonSerializer.Serialize(Model.DailyOrderCounts));
 
-.shadow {
-    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15) !important;
-}
+            const catLabels = @Html.Raw(JsonSerializer.Serialize(Model.CategorySales.Select(c => c.CategoryName)));
+            const catRevenue = @Html.Raw(JsonSerializer.Serialize(Model.CategorySales.Select(c => c.Revenue)));
 
-.shadow-sm {
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+            const fmtVnd = (val) => new Intl.NumberFormat('vi-VN').format(val) + ' ₫';
+            const fmtAxisVnd = (val) => {
+                if (val >= 1_000_000_000) return (val / 1_000_000_000).toFixed(1) + ' tỷ';
+                if (val >= 1_000_000) return (val / 1_000_000).toFixed(0) + ' tr';
+                if (val >= 1_000) return (val / 1_000).toFixed(0) + 'k';
+                return val;
+            };
+
+            const revCanvas = document.getElementById('admRevenueChart');
+            if (revCanvas) {
+                const revChart = new Chart(revCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Doanh thu',
+                            data: revenueData,
+                            backgroundColor: 'rgba(37, 99, 235, 0.82)',
+                            hoverBackgroundColor: '#1d4ed8',
+                            borderRadius: 4,
+                            maxBarThickness: 18
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#111827',
+                                titleFont: { family: 'Inter', size: 12, weight: '600' },
+                                bodyFont: { family: 'Inter', size: 12 },
+                                padding: 10,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: function (ctx) {
+                                        const isRev = ctx.dataset.label === 'Doanh thu';
+                                        return isRev ? ' ' + fmtVnd(ctx.parsed.y) : ' ' + ctx.parsed.y + ' đơn hàng';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#6b7280', font: { size: 11 }, maxTicksLimit: 10 }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                border: { display: false },
+                                grid: { color: '#f1f5f9' },
+                                ticks: {
+                                    color: '#6b7280',
+                                    font: { size: 11 },
+                                    callback: (v) => fmtAxisVnd(v)
+                                }
+                            }
+                        }
+                    }
+                });
+
+                document.querySelectorAll('.adm-seg button').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        document.querySelectorAll('.adm-seg button').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        const metric = this.getAttribute('data-metric');
+                        if (metric === 'orders') {
+                            revChart.data.datasets[0].label = 'Số đơn';
+                            revChart.data.datasets[0].data = orderData;
+                            revChart.data.datasets[0].backgroundColor = 'rgba(17, 24, 39, 0.82)';
+                            revChart.data.datasets[0].hoverBackgroundColor = '#111827';
+                            revChart.options.scales.y.ticks.callback = (v) => Number.isInteger(v) ? v : '';
+                        } else {
+                            revChart.data.datasets[0].label = 'Doanh thu';
+                            revChart.data.datasets[0].data = revenueData;
+                            revChart.data.datasets[0].backgroundColor = 'rgba(37, 99, 235, 0.82)';
+                            revChart.data.datasets[0].hoverBackgroundColor = '#1d4ed8';
+                            revChart.options.scales.y.ticks.callback = (v) => fmtAxisVnd(v);
+                        }
+                        revChart.update();
+                    });
+                });
+            }
+
+            const catCanvas = document.getElementById('admCategoryChart');
+            if (catCanvas && catLabels.length > 0) {
+                new Chart(catCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{
+                            data: catRevenue,
+                            backgroundColor: ['#111827', '#2563eb', '#0891b2', '#059669', '#d97706', '#6b7280'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '68%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#111827',
+                                padding: 10,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: (ctx) => ' ' + ctx.label + ': ' + fmtVnd(ctx.parsed)
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
 }
-</style> 

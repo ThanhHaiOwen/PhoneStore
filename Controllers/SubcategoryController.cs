@@ -48,26 +48,21 @@ namespace PhoneStore.Controllers
             return View(subcategory);
         }
 
-        // GET: Subcategory/Products/5
+        // GET: Subcategory/Products/5 -> redirect to unified TopZone Products filter
         public async Task<IActionResult> Products(int? id)
         {
             if (id == null)
             {
-                return NotFound();
+                return RedirectToAction("Index", "Products");
             }
 
-            var subcategory = await _context.Subcategories
-                .Include(s => s.Category)
-                .Include(s => s.Products)
-                .FirstOrDefaultAsync(s => s.Id == id);
-
+            var subcategory = await _context.Subcategories.FindAsync(id);
             if (subcategory == null)
             {
-                return NotFound();
+                return RedirectToAction("Index", "Products");
             }
 
-            ViewBag.Subcategory = subcategory;
-            return View(subcategory.Products?.ToList() ?? new List<Product>());
+            return RedirectToAction("Index", "Products", new { categoryId = subcategory.CategoryId, subcategoryId = subcategory.Id });
         }
     }
 } 

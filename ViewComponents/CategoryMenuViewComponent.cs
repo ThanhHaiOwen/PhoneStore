@@ -22,7 +22,7 @@ namespace PhoneStore.ViewComponents
             var categories = await _context.Categories
                 .Include(c => c.Subcategories.Where(s => s.IsActive))
                 .Where(c => c.IsActive)
-                .OrderBy(c => c.Name)
+                .OrderBy(c => c.Id)
                 .ToListAsync();
 
             ViewBag.Localizer = _localizer;
