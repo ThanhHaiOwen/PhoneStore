@@ -41,6 +41,7 @@ namespace PhoneStore.Controllers
             return RedirectToAction(nameof(MyVouchers));
         }
 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> TestVouchers(decimal? cartTotal = null)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -79,6 +80,7 @@ namespace PhoneStore.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateTestVoucher()
         {
             try
@@ -108,6 +110,7 @@ namespace PhoneStore.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> ClaimAllVouchers()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

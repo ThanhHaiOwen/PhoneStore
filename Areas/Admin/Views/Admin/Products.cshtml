@@ -106,9 +106,12 @@
                                     <i class="fas fa-pen"></i>
                                     <span>Sửa</span>
                                 </a>
-                                <a asp-action="DeleteProduct" asp-route-id="@item.Id" class="adm-btn adm-btn-sm text-danger ms-1" title="Xóa" onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');">
-                                    <i class="fas fa-trash"></i>
-                                </a>
+                                <form asp-action="DeleteProduct" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="adm-btn adm-btn-sm text-danger ms-1" title="Xóa">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         }
                     </tr>

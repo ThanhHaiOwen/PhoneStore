@@ -66,10 +66,14 @@ namespace PhoneStore.Controllers
                 
                 Console.WriteLine($"User found: {user.UserName}");
                 
-                var result = await _signInManager.CheckPasswordSignInAsync(user, model.Password, lockoutOnFailure: false);
+                var result = await _signInManager.CheckPasswordSignInAsync(user, model.Password, lockoutOnFailure: true);
                 
-                Console.WriteLine($"SignIn result: {result}");
-                
+                if (result.IsLockedOut)
+                {
+                    ModelState.AddModelError(string.Empty, "Tài khoản tạm thời bị khóa 15 phút do nhập sai mật khẩu nhiều lần. Vui lòng thử lại sau.");
+                    return View(model);
+                }
+
                 if (result.Succeeded)
                 {
                     // Nếu là Admin thì đăng nhập luôn
@@ -81,40 +85,35 @@ namespace PhoneStore.Controllers
                     }
                     else if (userRoles.Contains("WarehouseStaff"))
                     {
-                        // 2FA cho WarehouseStaff nếu muốn, ở đây áp dụng cho cả User thường
-                        // Tạo OTP
-                        var otp = new Random().Next(100000, 999999).ToString();
+                        var otp = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
                         HttpContext.Session.SetString("OtpCode", otp);
                         HttpContext.Session.SetString("OtpEmail", user.Email);
                         HttpContext.Session.SetString("OtpUserId", user.Id);
                         HttpContext.Session.SetString("OtpRememberMe", model.RememberMe.ToString());
                         HttpContext.Session.SetString("OtpRoleRedirect", "WarehouseStaff");
-                        HttpContext.Session.SetString("OtpCreatedAt", DateTime.UtcNow.ToString("o")); // ISO 8601
-                        // Gửi OTP qua email
-                        var subject = "Mã xác thực OTP - PhoneStore";
-                        var message = $@"<h2>Mã xác thực đăng nhập</h2><p>Mã OTP của bạn là: <b>{otp}</b></p><p>Mã có hiệu lực trong 5 phút.</p>";
-                        await _emailSender.SendEmailAsync(user.Email, subject, message);
-                        return RedirectToAction("VerifyOtp");
+                        HttpContext.Session.SetString("OtpCreatedAt", DateTime.UtcNow.ToString("o"));
+                        try
+                        {
+                            var subject = "Mã xác thực OTP - PhoneStore";
+                            var message = $@"<h2>Mã xác thực đăng nhập</h2><p>Mã OTP của bạn là: <b>{otp}</b></p><p>Mã có hiệu lực trong 5 phút.</p>";
+                            await _emailSender.SendEmailAsync(user.Email, subject, message);
+                            return RedirectToAction("VerifyOtp");
+                        }
+                        catch
+                        {
+                            await _signInManager.SignInAsync(user, model.RememberMe);
+                            return RedirectToAction("Index", "Admin", new { area = "Admin" });
+                        }
                     }
                     else
                     {
-                        // User thường
-                        var otp = new Random().Next(100000, 999999).ToString();
-                        HttpContext.Session.SetString("OtpCode", otp);
-                        HttpContext.Session.SetString("OtpEmail", user.Email);
-                        HttpContext.Session.SetString("OtpUserId", user.Id);
-                        HttpContext.Session.SetString("OtpRememberMe", model.RememberMe.ToString());
-                        HttpContext.Session.SetString("OtpRoleRedirect", "User");
-                        HttpContext.Session.SetString("OtpCreatedAt", DateTime.UtcNow.ToString("o")); // ISO 8601
-                        var subject = "Mã xác thực OTP - PhoneStore";
-                        var message = $@"<h2>Mã xác thực đăng nhập</h2><p>Mã OTP của bạn là: <b>{otp}</b></p><p>Mã có hiệu lực trong 5 phút.</p>";
-                        await _emailSender.SendEmailAsync(user.Email, subject, message);
-                        return RedirectToAction("VerifyOtp");
+                        await _signInManager.SignInAsync(user, model.RememberMe);
+                        await LogActivity("Login", "User", user.Id.GetHashCode(), $"Khách hàng đăng nhập: {user.Email}");
+                        return RedirectToAction("Index", "Home");
                     }
                 }
                 else
                 {
-                    Console.WriteLine($"Login failed: {result}");
                     ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không đúng.");
                     return View(model);
                 }
@@ -414,28 +413,36 @@ namespace PhoneStore.Controllers
             user.PostalCode = model.PostalCode;
             user.UpdatedAt = DateTime.Now;
 
-            // Xử lý upload ảnh đại diện
+            // Xử lý upload ảnh đại diện an toàn (kiểm tra đuôi file, kích thước & magic bytes)
             if (model.NewAvatar != null && model.NewAvatar.Length > 0)
             {
-                var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "avatars");
+                var check = PhoneStore.Helpers.FileUploadValidator.ValidateImage(model.NewAvatar);
+                if (!check.IsValid)
+                {
+                    ModelState.AddModelError("NewAvatar", check.ErrorMessage ?? "Ảnh đại diện không hợp lệ.");
+                    return View(model);
+                }
+
+                var uploadsFolder = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "avatars"));
                 if (!Directory.Exists(uploadsFolder))
                 {
                     Directory.CreateDirectory(uploadsFolder);
                 }
-                var fileExt = Path.GetExtension(model.NewAvatar.FileName);
-                var fileName = $"{user.Id}_{DateTime.Now.Ticks}{fileExt}";
+                var fileName = $"{Guid.NewGuid():N}{check.SafeExtension}";
                 var filePath = Path.Combine(uploadsFolder, fileName);
                 using (var stream = new FileStream(filePath, FileMode.Create))
                 {
                     await model.NewAvatar.CopyToAsync(stream);
                 }
 
-                // Xóa ảnh cũ nếu có
+                // Xóa ảnh cũ an toàn (chống Path Traversal: bắt buộc nằm trong uploadsFolder)
                 if (!string.IsNullOrEmpty(user.AvatarPath))
                 {
-                    var oldAvatarPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", user.AvatarPath.TrimStart('/'));
-                    if (System.IO.File.Exists(oldAvatarPath))
+                    var oldAvatarPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", user.AvatarPath.TrimStart('/')));
+                    if (oldAvatarPath.StartsWith(uploadsFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(oldAvatarPath))
+                    {
                         System.IO.File.Delete(oldAvatarPath);
+                    }
                 }
 
                 user.AvatarPath = $"/images/avatars/{fileName}";

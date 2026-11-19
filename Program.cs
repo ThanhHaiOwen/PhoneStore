@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PhoneStore.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.DataProtection;
 using PhoneStore.Services;
 using PhoneStore.Models;
 using PhoneStore.Middleware;
@@ -10,11 +11,27 @@ using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Ẩn header Server của Kestrel để giảm lộ thông tin hệ thống
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+});
+
 // Hỗ trợ biến môi trường PORT khi deploy lên Render / Railway / Fly.io
 var cloudPort = Environment.GetEnvironmentVariable("PORT");
 if (!string.IsNullOrWhiteSpace(cloudPort))
 {
     builder.WebHost.UseUrls($"http://0.0.0.0:{cloudPort}");
+}
+
+// Lưu bền vững DataProtection Keys vào Volume (/app/data/keys) khi chạy trên Railway để cookie đăng nhập/CSRF không bị hỏng sau restart
+if (Directory.Exists("/app/data"))
+{
+    var keysDir = new DirectoryInfo("/app/data/keys");
+    if (!keysDir.Exists) keysDir.Create();
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(keysDir)
+        .SetApplicationName("PhoneStore");
 }
 
 // Add services to the container.
@@ -48,14 +65,41 @@ else
         options.UseSqlServer(connectionString));
 }
 
-// Add Identity
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+// Add Identity với chính sách mật khẩu & chống brute-force (Lockout)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+    options.Password.RequiredLength = 8;
+
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.AllowedForNewUsers = true;
+
+    options.User.RequireUniqueEmail = true;
+})
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
+
+// Tăng cường bảo mật Cookie đăng nhập (HttpOnly, SameSite=Lax, Secure theo HTTPS)
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "__PhoneStore.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+    options.SlidingExpiration = true;
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/Login";
+});
 
 // Configure External Cookie so Google OAuth works smoothly over http://localhost and https://
 builder.Services.ConfigureExternalCookie(options =>
 {
+    options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 });
@@ -82,12 +126,15 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
         });
 }
 
-// Add Session
+// Add Session (Cookie bảo mật HttpOnly + SameSite=Lax)
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.Name = "__PhoneStore.Session";
     options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.Cookie.IsEssential = true;
 });
 
@@ -117,6 +164,10 @@ var forwardedHeadersOptions = new ForwardedHeadersOptions
 forwardedHeadersOptions.KnownNetworks.Clear();
 forwardedHeadersOptions.KnownProxies.Clear();
 app.UseForwardedHeaders(forwardedHeadersOptions);
+
+// Bật HTTP Security Headers (CSP, X-Frame-Options, nosniff, Referrer-Policy...) & Rate Limiting chống brute-force
+app.UseSecurityHeaders();
+app.UseSimpleRateLimiting();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -217,7 +268,8 @@ using (var scope = app.Services.CreateScope())
                 EmailConfirmed = true
             };
             
-            var result = await userManager.CreateAsync(adminUser, "Admin123!");
+            var initialAdminPass = Environment.GetEnvironmentVariable("ADMIN_INITIAL_PASSWORD");
+            var result = await userManager.CreateAsync(adminUser, !string.IsNullOrWhiteSpace(initialAdminPass) ? initialAdminPass : "Admin123!");
             if (result.Succeeded)
             {
                 await userManager.AddToRoleAsync(adminUser, "Admin");

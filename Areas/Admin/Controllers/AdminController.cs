@@ -197,27 +197,33 @@ public class AdminController : Controller
     {
         if (ModelState.IsValid)
         {
-            // Xử lý upload ảnh
+            // Xử lý upload ảnh an toàn (kiểm tra đuôi file, kích thước & magic bytes)
             if (imageFile != null && imageFile.Length > 0)
             {
-                // Tạo tên file duy nhất
-                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(imageFile.FileName);
+                var imgCheck = PhoneStore.Helpers.FileUploadValidator.ValidateImage(imageFile);
+                if (!imgCheck.IsValid)
+                {
+                    ModelState.AddModelError("ImageUrl", imgCheck.ErrorMessage ?? "Ảnh sản phẩm không hợp lệ.");
+                    ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", product.CategoryId);
+                    var subList = await _context.Subcategories.Where(s => s.CategoryId == product.CategoryId).ToListAsync();
+                    ViewData["SubcategoryId"] = new SelectList(subList, "Id", "Name", product.SubcategoryId);
+                    return View(product);
+                }
+
+                var fileName = $"{Guid.NewGuid():N}{imgCheck.SafeExtension}";
                 var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "products", fileName);
-                
-                // Đảm bảo thư mục tồn tại
+
                 var directory = Path.GetDirectoryName(filePath);
                 if (!Directory.Exists(directory))
                 {
                     Directory.CreateDirectory(directory!);
                 }
-                
-                // Lưu file
+
                 using (var stream = new FileStream(filePath, FileMode.Create))
                 {
                     await imageFile.CopyToAsync(stream);
                 }
-                
-                // Cập nhật đường dẫn ảnh
+
                 product.ImageUrl = "/images/products/" + fileName;
             }
             
@@ -281,10 +287,20 @@ public class AdminController : Controller
 
             try
             {
-                // Xử lý upload ảnh mới (giữ nguyên ảnh cũ nếu không tải lên file mới)
+                // Xử lý upload ảnh mới an toàn (giữ nguyên ảnh cũ nếu không tải lên file mới)
                 if (imageFile != null && imageFile.Length > 0)
                 {
-                    var fileName = Guid.NewGuid().ToString() + Path.GetExtension(imageFile.FileName);
+                    var imgCheck = PhoneStore.Helpers.FileUploadValidator.ValidateImage(imageFile);
+                    if (!imgCheck.IsValid)
+                    {
+                        ModelState.AddModelError("ImageUrl", imgCheck.ErrorMessage ?? "Ảnh sản phẩm không hợp lệ.");
+                        ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", product.CategoryId);
+                        var subList = await _context.Subcategories.Where(s => s.CategoryId == product.CategoryId).ToListAsync();
+                        ViewData["SubcategoryId"] = new SelectList(subList, "Id", "Name", product.SubcategoryId);
+                        return View(product);
+                    }
+
+                    var fileName = $"{Guid.NewGuid():N}{imgCheck.SafeExtension}";
                     var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "products", fileName);
 
                     var directory = Path.GetDirectoryName(filePath);
@@ -353,15 +369,12 @@ public class AdminController : Controller
         return View(product);
     }
 
-    // GET: Admin/Products/Delete/5
+    // POST: Admin/Products/Delete/5 (Chỉ cho phép POST + AntiForgeryToken để chống CSRF)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteProduct(int? id)
+    public async Task<IActionResult> DeleteProduct(int id)
     {
-        if (id == null)
-        {
-            return NotFound();
-        }
-
         var product = await _context.Products
             .Include(p => p.Category)
             .FirstOrDefaultAsync(m => m.Id == id);
@@ -394,15 +407,6 @@ public class AdminController : Controller
         }
 
         return RedirectToAction(nameof(Products));
-    }
-
-    // POST: Admin/Products/Delete/5
-    [HttpPost, ActionName("DeleteProduct")]
-    [ValidateAntiForgeryToken]
-    [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> DeleteProductConfirmed(int id)
-    {
-        return await DeleteProduct(id);
     }
 
     // GET: Admin/Orders

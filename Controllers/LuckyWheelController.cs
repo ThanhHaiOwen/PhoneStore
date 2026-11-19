@@ -65,6 +65,7 @@ namespace PhoneStore.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Spin()
         {
             try

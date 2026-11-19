@@ -317,6 +317,12 @@ public class OrdersController : Controller
                 });
             }
 
+            // Lưu OrderId vào Session để khách vãng lai chỉ xem được đúng đơn hàng của chính họ (chống IDOR)
+            var existingIdsRaw = HttpContext.Session.GetString("GuestOrderIds") ?? "";
+            var idSet = existingIdsRaw.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+            idSet.Add(order.Id.ToString());
+            HttpContext.Session.SetString("GuestOrderIds", string.Join(",", idSet));
+
             Console.WriteLine($"[Checkout] Đặt hàng thành công #{order.Id}");
             if (model.paymentMethod == "bank")
             {
@@ -336,6 +342,20 @@ public class OrdersController : Controller
         }
     }
 
+    private bool CanAccessOrder(Order order)
+    {
+        if (User.IsInRole("Admin") || User.IsInRole("WarehouseStaff"))
+            return true;
+
+        var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrEmpty(currentUserId) && order.UserId == currentUserId)
+            return true;
+
+        var guestIdsRaw = HttpContext.Session.GetString("GuestOrderIds") ?? "";
+        var guestIds = guestIdsRaw.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        return guestIds.Contains(order.Id.ToString());
+    }
+
     // GET: Orders/OrderConfirmation/5
     public async Task<IActionResult> OrderConfirmation(int? id)
     {
@@ -349,7 +369,7 @@ public class OrdersController : Controller
             .ThenInclude(oi => oi.Product)
             .FirstOrDefaultAsync(o => o.Id == id);
 
-        if (order == null)
+        if (order == null || !CanAccessOrder(order))
         {
             return NotFound();
         }
@@ -431,8 +451,14 @@ public class OrdersController : Controller
 
     // Hiển thị thông tin chuyển khoản ngân hàng thủ công
     [HttpGet]
-    public IActionResult BankTransferInfo(int orderId)
+    public async Task<IActionResult> BankTransferInfo(int orderId)
     {
+        var order = await _context.Orders.FindAsync(orderId);
+        if (order == null || !CanAccessOrder(order))
+        {
+            return NotFound();
+        }
+
         var bankInfo = _configuration.GetSection("BankTransfer");
         ViewBag.BankName = bankInfo["BankName"];
         ViewBag.AccountNumber = bankInfo["AccountNumber"];
@@ -552,10 +578,10 @@ public class OrdersController : Controller
             <div class='order-details'>
                 <h2>Order #{order.Id}</h2>
                 <p><strong>Order Date:</strong> {order.OrderDate:dd/MM/yyyy HH:mm}</p>
-                <p><strong>Customer:</strong> {order.CustomerName}</p>
-                <p><strong>Email:</strong> {order.Email}</p>
-                <p><strong>Phone:</strong> {order.PhoneNumber}</p>
-                <p><strong>Shipping Address:</strong> {order.ShippingAddress}</p>
+                <p><strong>Customer:</strong> {System.Net.WebUtility.HtmlEncode(order.CustomerName)}</p>
+                <p><strong>Email:</strong> {System.Net.WebUtility.HtmlEncode(order.Email ?? "")}</p>
+                <p><strong>Phone:</strong> {System.Net.WebUtility.HtmlEncode(order.PhoneNumber)}</p>
+                <p><strong>Shipping Address:</strong> {System.Net.WebUtility.HtmlEncode(order.ShippingAddress)}</p>
                 
                 <h3>Order Items:</h3>";
 
@@ -563,8 +589,8 @@ public class OrdersController : Controller
         {
             html += $@"
                 <div class='item'>
-                    <p><strong>{item.Product.Name}</strong></p>
-                    <p>Quantity: {item.Quantity} x ${item.Product.Price:N2} = ${(item.Quantity * item.Product.Price):N2}</p>
+                    <p><strong>{System.Net.WebUtility.HtmlEncode(item.Product?.Name ?? "")}</strong></p>
+                    <p>Quantity: {item.Quantity} x {item.Product?.Price:N0}₫ = {(item.Quantity * (item.Product?.Price ?? 0)):N0}₫</p>
                 </div>";
         }
 
